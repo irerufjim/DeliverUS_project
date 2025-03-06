@@ -88,7 +88,35 @@ const indexRestaurant = async function (req, res) {
 // Orders have to include products that belongs to each order and restaurant details
 // sort them by createdAt date, desc.
 const indexCustomer = async function (req, res) {
-  res.status(500).send('This function is to be implemented')
+  try {
+    const orders = await Order.findAll({
+      where: [
+        {
+          userId: req.user.id
+        }
+      ],
+      include: [
+        {
+          model: Product,
+          as: 'products'
+        },
+        {
+          model: Restaurant,
+          as: 'restaurant'
+        }
+      ],
+      order: [
+        [
+          'createdAt',
+          'DESC'
+        ]
+      ]
+    })
+
+    res.send(orders)
+  } catch (err) {
+    res.status(500).send(err)
+  }
 }
 
 // TODO: Implement the create function that receives a new order and stores it in the database.
@@ -100,7 +128,16 @@ const indexCustomer = async function (req, res) {
 
 const create = async (req, res) => {
   // Use sequelizeSession to start a transaction
-  res.status(500).send('This function is to be implemented')
+  let newOrder = Order.build(req.body)
+  const transaction = await sequelizeSession.transaction()
+  try {
+    newOrder.userId = req.user.id
+    const order = newOrder.save({ transaction })
+    await transaction.commit()
+    res.json(order)
+  } catch (err) {
+    res.status(500).send(err)
+  }
 }
 
 // TODO: Implement the update function that receives a modified order and persists it in the database.
