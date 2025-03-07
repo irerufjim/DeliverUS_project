@@ -151,7 +151,13 @@ const create = async (req, res) => {
 // 4. If an exception is raised, catch it and rollback the transaction
 const update = async function (req, res) {
   // Use sequelizeSession to start a transaction
-  res.status(500).send('This function is to be implemented')
+  try{
+    await Order.update(req.body, {where: { id: req.params.orderId } })
+    const updatedOrder = await Order.findByPk(req.params.orderId)
+    res.json(updatedOrder)
+  } catch (err){
+    res.status(500).send(err)
+  }
 }
 
 // TODO: Implement the destroy function that receives an orderId as path param and removes the associated order from the database.
