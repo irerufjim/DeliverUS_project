@@ -144,8 +144,12 @@ const create = async (req, res) => {
   const transaction = await sequelizeSession.transaction()
   try {
     newOrder.userId = req.user.id
-    const order = newOrder.save({ transaction })
+    const orderPrice = priceAndShippingCosts[0]
+    const shippingCosts = priceAndShippingCosts[1]
+    newOrder.orderPrice=orderPrice
+    newOrder.shippingCosts=shippingCosts
     // hay que pner aqui o de price an d shipping costs
+    const order = newOrder.save({ transaction })
     await transaction.commit()
     res.json(order)
   } catch (err) {
