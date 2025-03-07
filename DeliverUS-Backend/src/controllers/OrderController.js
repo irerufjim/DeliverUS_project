@@ -164,7 +164,18 @@ const update = async function (req, res) {
 // Take into account that:
 // 1. The migration include the "ON DELETE CASCADE" directive so OrderProducts related to this order will be automatically removed.
 const destroy = async function (req, res) {
-  res.status(500).send('This function is to be implemented')
+  try {
+    const result = await Order.destroy({ where: { id: req.params.orderId}})
+    let message = ''
+    if (result === 1) {
+      message = 'Order with id '+ req.params.orderId + ' destroyed successfully'
+    } else {
+      message = 'Order could not be destroyed'
+    }
+    res.json(message)
+  } catch (err) {
+    res.status(500).send(err)
+  }
 }
 
 const confirm = async function (req, res) {
