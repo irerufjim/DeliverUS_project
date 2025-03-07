@@ -135,7 +135,7 @@ const priceAndShippingCosts = async (order,restaurantId) => {
   } else {
     orderPrice=orderPrice+shippingCosts
   }
-  return (orderPrice,shippingCosts)
+  return [orderPrice,shippingCosts]
 }
 
 const create = async (req, res) => {
