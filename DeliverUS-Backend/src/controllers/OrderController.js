@@ -128,16 +128,14 @@ const indexCustomer = async function (req, res) {
 
 const priceAndShippingCosts = async (order,restaurantId) => {
   let orderPrice = order.orderPrice
-  const restaurant = await Restaurant.findByPk(req.body.restaurantId)
+  const restaurant = await Restaurant.findByPk(restaurantId)
   let shippingCosts = restaurant.shippingCosts
   if (orderPrice>10){
     shippingCosts=0
   } else {
     orderPrice=orderPrice+shippingCosts
   }
-
-  
-
+  return (orderPrice,shippingCosts)
 }
 
 const create = async (req, res) => {
