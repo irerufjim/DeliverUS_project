@@ -161,13 +161,22 @@ const create = async (req, res) => {
 const update = async function (req, res) {
   // Use sequelizeSession to start a transaction
   try{
+    const transaction = await sequelizeSession.transaction()
     await Order.update(req.body, {where: { id: req.params.orderId } })
     const updatedOrder = await Order.findByPk(req.params.orderId)
+
+    if(!updatedOrder){
+      await transaction.rollback()
+      return res.status(404).json({message: 'Order is not found'})
+    }
+    await transaction.commit()
     res.json(updatedOrder)
   } catch (err){
     res.status(500).send(err)
   }
 }
+
+
 
 // TODO: Implement the destroy function that receives an orderId as path param and removes the associated order from the database.
 // Take into account that:
