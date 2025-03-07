@@ -158,7 +158,6 @@ const create = async (req, res) => {
 
 
 
-
 // TODO: Implement the update function that receives a modified order and persists it in the database.
 // Take into account that:
 // 1. If price is greater than 10€, shipping costs have to be 0.
@@ -167,14 +166,14 @@ const create = async (req, res) => {
 // 4. If an exception is raised, catch it and rollback the transaction
 const update = async function (req, res) {
   // Use sequelizeSession to start a transaction
+  const transaction = await sequelizeSession.transaction()
   try{
-    const transaction = await sequelizeSession.transaction()
     await Order.update(req.body, {where: { id: req.params.orderId } })
     const updatedOrder = await Order.findByPk(req.params.orderId)
 
     if(!updatedOrder){
       await transaction.rollback()
-      return res.status(404).json({message: 'Order is not found'})
+      return res.status(404).send('Order is not found')
     }
     await transaction.commit()
     res.json(updatedOrder)
