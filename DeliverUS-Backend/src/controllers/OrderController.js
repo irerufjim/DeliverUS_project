@@ -126,6 +126,18 @@ const indexCustomer = async function (req, res) {
 // 3. In order to save the order and related products, start a transaction, store the order, store each product linea and commit the transaction
 // 4. If an exception is raised, catch it and rollback the transaction
 
+const priceAndShippingCosts = async (order,restaurantId) => {
+  let orderPrice = order.orderPrice
+  const restaurant = await Restaurant.findByPk(restaurantId)
+  let shippingCosts = restaurant.shippingCosts
+  if (orderPrice>10){
+    shippingCosts=0
+  } else {
+    orderPrice=orderPrice+shippingCosts
+  }
+  return [orderPrice,shippingCosts]
+}
+
 const create = async (req, res) => {
   // Use sequelizeSession to start a transaction  
   let newOrder = Order.build(req.body)
@@ -133,13 +145,7 @@ const create = async (req, res) => {
   try {
     newOrder.userId = req.user.id
     const order = newOrder.save({ transaction })
-    const orderPrice = newOrder.orderPrice
-    const shippingCosts = newOrder.shippingCosts
-    if (orderPrice > 10){
-      shippingCosts=0
-    } else {
-      price=price+shippingCosts
-    }
+    // hay que pner aqui o de price an d shipping costs
     await transaction.commit()
     res.json(order)
   } catch (err) {
@@ -149,6 +155,7 @@ const create = async (req, res) => {
 
   res.status(500).send('Falta por implementar')
 }
+
 
 
 
