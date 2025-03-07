@@ -128,16 +128,19 @@ const indexCustomer = async function (req, res) {
 
 const create = async (req, res) => {
   // Use sequelizeSession to start a transaction
-  let newOrder = Order.build(req.body)
-  const transaction = await sequelizeSession.transaction()
-  try {
-    newOrder.userId = req.user.id
-    const order = newOrder.save({ transaction })
-    await transaction.commit()
-    res.json(order)
-  } catch (err) {
-    res.status(500).send(err)
-  }
+  // let newOrder = Order.build(req.body)
+  // const transaction = await sequelizeSession.transaction()
+  // try {
+  //   newOrder.userId = req.user.id
+  //   const order = newOrder.save({ transaction })
+  //   await transaction.commit()
+  //   res.json(order)
+  // } catch (err) {
+  //   await transaction.rollback()
+  //   res.status(500).send(err)
+  // }
+
+  res.status(500).send('Falta por implementar')
 }
 
 // TODO: Implement the update function that receives a modified order and persists it in the database.
