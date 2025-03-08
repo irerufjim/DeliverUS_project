@@ -69,7 +69,7 @@ const loadFileRoutes = function (app) {
       hasRole('customer'),
       checkEntityExists(Order, 'orderId'),
       OrderMiddelware.checkOrderCustomer,
-      Ordervalidation.delete,
+      Ordervalidation.destroy,
       middelwares.handleValidation,
       OrderController.destroy
     )
