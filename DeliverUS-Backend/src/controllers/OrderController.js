@@ -126,29 +126,29 @@ const indexCustomer = async function (req, res) {
 // 3. In order to save the order and related products, start a transaction, store the order, store each product linea and commit the transaction
 // 4. If an exception is raised, catch it and rollback the transaction
 
-const priceAndShippingCosts = async (order,restaurantId) => {
+const priceAndShippingCosts = async (order, restaurantId) => {
   let orderPrice = order.orderPrice
   const restaurant = await Restaurant.findByPk(restaurantId)
   let shippingCosts = restaurant.shippingCosts
-  if (orderPrice>10){
-    shippingCosts=0
+  if (orderPrice > 10) {
+    shippingCosts = 0
   } else {
-    orderPrice=orderPrice+shippingCosts
+    orderPrice = orderPrice + shippingCosts
   }
-  return [orderPrice,shippingCosts]
+  return [orderPrice, shippingCosts]
 }
 
 const create = async (req, res) => {
-  // Use sequelizeSession to start a transaction  
-  let newOrder = Order.build(req.body)
+  // Use sequelizeSession to start a transaction
+  const newOrder = Order.build(req.body)
   const transaction = await sequelizeSession.transaction()
   try {
     newOrder.userId = req.user.id
-    const priceAndShippingCosts = priceAndShippingCosts(newOrder,req.restaurantId)
+    const priceAndShippingCosts = priceAndShippingCosts(newOrder, req.restaurantId)
     const orderPrice = priceAndShippingCosts[0]
     const shippingCosts = priceAndShippingCosts[1]
-    newOrder.orderPrice=orderPrice
-    newOrder.shippingCosts=shippingCosts
+    newOrder.orderPrice = orderPrice
+    newOrder.shippingCosts = shippingCosts
     const order = newOrder.save({ transaction })
     await transaction.commit()
     res.json(order)
@@ -160,8 +160,6 @@ const create = async (req, res) => {
   res.status(500).send('Falta por implementar')
 }
 
-
-
 // TODO: Implement the update function that receives a modified order and persists it in the database.
 // Take into account that:
 // 1. If price is greater than 10€, shipping costs have to be 0.
@@ -171,32 +169,59 @@ const create = async (req, res) => {
 const update = async function (req, res) {
   // Use sequelizeSession to start a transaction
   const transaction = await sequelizeSession.transaction()
-  try{
-    await Order.update(req.body, {where: { id: req.params.orderId } })
-    const updatedOrder = await Order.findByPk(req.params.orderId)
+  const order = await Order.findByPk(req.params.orderId)
 
-    if(!updatedOrder){
+  try {
+    if (!order) {
       await transaction.rollback()
       return res.status(404).send('Order is not found')
     }
+
+    const [updatedTotalPrice, shippingCosts] = await priceAndShippingCosts(order, order.restaurantId)
+
+    await Order.update(
+      {
+        orderPrice: updatedTotalPrice,
+        shippingCosts,
+        address: req.body.address
+      },
+      { where: { id: order.id }, transaction }
+    )
+
+    for (const product of req.body.product) {
+      await Product.update(
+        { price: product.price },
+        { where: { id: product.id, orderId: order.id }, transaction }
+      )
+    }
+
+    // order.orderPrice = updatedTotalPrice
+    // order.shippingCosts = shippingCosts
+    // order.address = req.body.address
+    // await Order.update(order.toJSON(), { where: { id: order.id }, transaction })
+    // eliminate old products await order.Product([], { transaction })
+
+    const updatedOrder = await Order.findByPk(order.id, {
+      include: [{ model: Product, as: 'products' }], transaction
+    })
+
     await transaction.commit()
     res.json(updatedOrder)
-  } catch (err){
+  } catch (err) {
+    await transaction.rollback()
     res.status(500).send(err)
   }
 }
-
-
 
 // TODO: Implement the destroy function that receives an orderId as path param and removes the associated order from the database.
 // Take into account that:
 // 1. The migration include the "ON DELETE CASCADE" directive so OrderProducts related to this order will be automatically removed.
 const destroy = async function (req, res) {
   try {
-    const result = await Order.destroy({ where: { id: req.params.orderId}})
+    const result = await Order.destroy({ where: { id: req.params.orderId } })
     let message = ''
     if (result === 1) {
-      message = 'Order with id '+ req.params.orderId + ' destroyed successfully'
+      message = 'Order with id ' + req.params.orderId + ' destroyed successfully'
     } else {
       message = 'Order could not be destroyed'
     }
