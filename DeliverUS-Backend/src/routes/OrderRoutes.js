@@ -51,9 +51,29 @@ const loadFileRoutes = function (app) {
   app.route('/orders/:orderId')
     .get(
       isLoggedIn,
+      hasRole('customer'),
       checkEntityExists(Order, 'orderId'),
       OrderMiddleware.checkOrderVisible,
       OrderController.show)
+    .put(
+      isLoggedIn,
+      hasRole('customer'),
+      checkEntityExists(Order, 'orderId'),
+      OrderMiddleware.checkOrderCustomer,
+      OrderValidation.update,
+      middlewares.handleValidation,
+      OrderController.update
+    )
+    .delete(
+      isLoggedIn,
+      hasRole('customer'),
+      checkEntityExists(Order, 'orderId'),
+      OrderMiddelware.checkOrderCustomer,
+      Ordervalidation.delete,
+      middelwares.handleValidation,
+      OrderController.destroy
+    )
+    
 }
 
 export default loadFileRoutes
