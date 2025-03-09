@@ -2,7 +2,9 @@ import OrderController from '../controllers/OrderController.js'
 import { hasRole, isLoggedIn } from '../middlewares/AuthMiddleware.js'
 import { checkEntityExists } from '../middlewares/EntityMiddleware.js'
 import * as OrderMiddleware from '../middlewares/OrderMiddleware.js'
+import { handleValidation } from '../middlewares/ValidationHandlingMiddleware.js'
 import { Order } from '../models/models.js'
+import * as OrderValidation from '../controllers/validation/OrderValidation.js'
 
 const loadFileRoutes = function (app) {
   // TODO: Include routes for:
@@ -13,10 +15,13 @@ const loadFileRoutes = function (app) {
     .get(
       isLoggedIn,
       hasRole('customer'),
+      // There's probably something here missing
       OrderController.indexCustomer)
     .post(
       isLoggedIn,
       hasRole('customer'),
+      // There's probably something here missing
+      OrderValidation.create,
       OrderController.create)
 
   app.route('/orders/:orderId/confirm')
@@ -61,16 +66,15 @@ const loadFileRoutes = function (app) {
       checkEntityExists(Order, 'orderId'),
       OrderMiddleware.checkOrderCustomer,
       OrderValidation.update,
-      middlewares.handleValidation,
+      handleValidation,
       OrderController.update
     )
     .delete(
       isLoggedIn,
       hasRole('customer'),
       checkEntityExists(Order, 'orderId'),
-      OrderMiddelware.checkOrderCustomer,
-      Ordervalidation.destroy,
-      middelwares.handleValidation,
+      OrderMiddleware.checkOrderCustomer,
+      handleValidation,
       OrderController.destroy
     )
     
