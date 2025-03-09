@@ -162,14 +162,23 @@ const create = async (req, res) => {
   try {
     newOrder.userId = req.user.id
 
-    let price = getPrice(req.body.products,{transaction})
+    const prodQuant = arrayProductsQuantity(req.body.products,{transaction})
+    let price = totalPrice(prodQuant)
 
-    const priceAndShippingCosts = priceAndShippingCosts(newOrder, req.restaurant.restaurantId,price)
+    const priceAndShippingCosts = priceAndShippingCosts(newOrder,price)
     const orderPrice = priceAndShippingCosts[0]
     const shippingCosts = priceAndShippingCosts[1]
     newOrder.orderPrice = orderPrice
     newOrder.shippingCosts = shippingCosts
     const order = newOrder.save({ transaction })
+
+    for (const {prod,quant} of prodQuant){
+      await order.addProduct(product,{through:{quantity:quant,unitPrice:prod.price},transaction})
+    }
+
+    order= await Order.findByPk(order.id,{
+      include: [{model: Product,as: 'products'}],transaction
+    })
 
     await transaction.commit()
     res.json(order)
@@ -177,8 +186,7 @@ const create = async (req, res) => {
     await transaction.rollback()
     res.status(500).send(err)
   }
-// UUUUUUUUUUUUFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF ESTÁ TODO MAL TODO MAL TODO FATAL
-  res.status(500).send('Falta por implementar')
+
 }
 
 // TODO: Implement the update function that receives a modified order and persists it in the database.
