@@ -4,6 +4,7 @@ import { checkEntityExists } from '../middlewares/EntityMiddleware.js'
 import * as OrderMiddleware from '../middlewares/OrderMiddleware.js'
 import { handleValidation } from '../middlewares/ValidationHandlingMiddleware.js'
 import { Order } from '../models/models.js'
+import * as OrderValidation from '../controllers/validation/OrderValidation.js'
 
 const loadFileRoutes = function (app) {
   // TODO: Include routes for:
@@ -20,6 +21,7 @@ const loadFileRoutes = function (app) {
       isLoggedIn,
       hasRole('customer'),
       // There's probably something here missing
+      OrderValidation.create,
       OrderController.create)
 
   app.route('/orders/:orderId/confirm')
@@ -72,7 +74,6 @@ const loadFileRoutes = function (app) {
       hasRole('customer'),
       checkEntityExists(Order, 'orderId'),
       OrderMiddleware.checkOrderCustomer,
-      OrderValidation.destroy,
       handleValidation,
       OrderController.destroy
     )
