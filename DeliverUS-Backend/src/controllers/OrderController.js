@@ -133,9 +133,26 @@ const priceAndShippingCosts = async (order, restaurantId,price) => {
   if (orderPrice > 10) {
     shippingCosts = 0
   } else {
-    orderPrice = orderPrice + shippingCosts
+    orderPrice += shippingCosts
   }
   return [orderPrice, shippingCosts]
+}
+
+const arrayProductsQuantity = async (products, {transaction})=>{
+  const productsArray = []
+  for (const i of products){
+    const readProduct = await Product.findByPk(i.productId,{transaction})
+    productsArray.push({product:readProduct,quantity:i.quantity})
+  }
+  return productsArray
+}
+
+const totalPrice = async (arrayProductsQuantity)=>{
+  finalPrice=0
+  for (const i of arrayProductsQuantity){
+    finalPrice+= i.product.price*i.quantity
+  }
+  return finalPrice
 }
 
 const create = async (req, res) => {
