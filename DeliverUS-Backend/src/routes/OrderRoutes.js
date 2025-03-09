@@ -77,7 +77,6 @@ const loadFileRoutes = function (app) {
       handleValidation,
       OrderController.destroy
     )
-    
 }
 
 export default loadFileRoutes
