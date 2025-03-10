@@ -43,7 +43,7 @@ const productsAvailable = async (products) => {
 }
 
 const productsSameRestaurant = async (products) => {
-  const orderRestId = Order.restaurantId
+  const orderRestId = Order.restaurantId // change to Restaurant.findByPk('restaurantId')
   for (const { productId, restaurantId } of products) {
     if (!(restaurantId === orderRestId)) {
       return Promise.reject(new Error(`Product ${productId} does not belong to restaurant ${orderRestId}`))
@@ -75,7 +75,9 @@ const create = [
 // 4. Check that all the products belong to the same restaurant of the originally saved order that is being edited.
 // 5. Check that the order is in the 'pending' state.
 const update = [
-
+  check('restaurantId').not().exists(),
+  check('products').exists().notEmpty().custom(productsNotEmpty),
+  check('products').exists().custom(productsAvailable)
 ]
 
 export { create, update }
