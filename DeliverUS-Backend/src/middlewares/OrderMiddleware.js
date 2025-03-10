@@ -2,34 +2,34 @@ import { Order, Restaurant } from '../models/models.js'
 
 // TODO: Implement the following function to check if the order belongs to current loggedIn customer (order.userId equals or not to req.user.id)
 const checkOrderCustomer = async (req, res, next) => {
-  try{
+  try {
     const order = await Order.findByPk(req.params.orderId)
-    if (!order){
+    if (!order) {
       return res.status(404).send('Order is not found')
     }
-    if (order.userId !== req.user.id){
+    if (order.userId !== req.user.id) {
       return res.status(403).send('Order does not belong to the user')
     }
-    next();
-  } catch(err){
+    next()
+  } catch (err) {
     return res.status(500).send(err)
   }
 }
 
 // TODO: Implement the following function to check if the restaurant of the order exists
 const checkRestaurantExists = async (req, res, next) => {
-  try{
+  try {
     const order = await Order.findByPk(req.params.orderId, {
       include: {
-        model: Restaurant, 
+        model: Restaurant,
         as: 'restaurant'
       }
     })
-    if (!order.restaurant){
+    if (!order.restaurant) {
       return res.status(404).send('Restaurant does not exists')
     }
     next()
-  } catch(err){
+  } catch (err) {
     return res.status(500).send(err)
   }
   return next()
