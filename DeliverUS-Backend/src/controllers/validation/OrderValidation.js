@@ -33,6 +33,7 @@ const productsNotEmpty = async (products) => {
 }
 
 const productsAvailable = async (products) => {
+  // Fetch availability from DB
   for (const { productId, availability } of products) {
     if (availability === 0) {
       return Promise.reject(new Error(`Product ${productId} is not available`))
@@ -43,6 +44,7 @@ const productsAvailable = async (products) => {
 }
 
 const productsSameRestaurant = async (products) => {
+  // Fetch restaurant from DB
   const orderRestId = Order.restaurantId
   for (const { productId, restaurantId } of products) {
     if (!(restaurantId === orderRestId)) {
