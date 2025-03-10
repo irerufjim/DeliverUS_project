@@ -4,7 +4,7 @@
 // 3. Check that products are available
 // 4. Check that all the products belong to the same restaurant
 
-import { Order, Restaurant } from '#root/src/models/models.js'
+import { Order, Restaurant } from '../../models/models.js'
 import { check } from 'express-validator'
 
 const restaurantExists = async (restaurantId) => {
@@ -60,7 +60,7 @@ const create = [
   check('deliveredAt').optional({ nullable: true, checkFalsy: true }).isDate({ format: 'YYYY-MM-DD hh:mm:ss' }),
   check('price').exists().isFloat({ min: 0 }).toFloat(),
   check('address').exists().isString().isLength({ min: 1, max: 255 }).trim(),
-  check('shippingCosts').exists().Float({ min: 0 }).toFloat(),
+  check('shippingCosts').exists().isFloat({ min: 0 }).toFloat(),
 
   check('restaurantId').exists().custom(restaurantExists),
   check('products').exists().notEmpty().custom(productsNotEmpty),
