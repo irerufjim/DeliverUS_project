@@ -126,7 +126,7 @@ const indexCustomer = async function (req, res) {
 // 3. In order to save the order and related products, start a transaction, store the order, store each product linea and commit the transaction
 // 4. If an exception is raised, catch it and rollback the transaction
 
-const priceAndShippingCosts = async (order, restaurantId,price) => {
+const priceAndShippingCosts = async (order, restaurantId, price) => {
   let orderPrice = price
   const restaurant = await Restaurant.findByPk(restaurantId)
   let shippingCosts = restaurant.shippingCosts
@@ -138,19 +138,19 @@ const priceAndShippingCosts = async (order, restaurantId,price) => {
   return [orderPrice, shippingCosts]
 }
 
-const arrayProductsQuantity = async (products, {transaction})=>{
+const arrayProductsQuantity = async (products, { transaction }) => {
   const productsArray = []
-  for (const i of products){
-    const readProduct = await Product.findByPk(i.productId,{transaction})
-    productsArray.push({product:readProduct,quantity:i.quantity})
+  for (const i of products) {
+    const readProduct = await Product.findByPk(i.productId, { transaction })
+    productsArray.push({ product: readProduct, quantity: i.quantity })
   }
   return productsArray
 }
 
-const totalPrice = async (arrayProductsQuantity)=>{
-  finalPrice=0
-  for (const i of arrayProductsQuantity){
-    finalPrice+= i.product.price*i.quantity
+const totalPrice = async (arrayProductsQuantity) => {
+  let finalPrice = 0
+  for (const i of arrayProductsQuantity) {
+    finalPrice += i.product.price * i.quantity
   }
   return finalPrice
 }
@@ -162,22 +162,22 @@ const create = async (req, res) => {
   try {
     newOrder.userId = req.user.id
 
-    const prodQuant = arrayProductsQuantity(req.body.products,{transaction})
-    let price = totalPrice(prodQuant)
+    const prodQuant = arrayProductsQuantity(req.body.products, { transaction })
+    const price = totalPrice(prodQuant)
 
-    const priceAndShippingCosts = priceAndShippingCosts(newOrder,price)
-    const orderPrice = priceAndShippingCosts[0]
-    const shippingCosts = priceAndShippingCosts[1]
+    const priceAndSCosts = priceAndShippingCosts(newOrder, price)
+    const orderPrice = priceAndSCosts[0]
+    const shippingCosts = priceAndSCosts[1]
     newOrder.orderPrice = orderPrice
     newOrder.shippingCosts = shippingCosts
-    const order = newOrder.save({ transaction })
+    let order = newOrder.save({ transaction })
 
-    for (const {prod,quant} of prodQuant){
-      await order.addProduct(product,{through:{quantity:quant,unitPrice:prod.price},transaction})
+    for (const { prod, quant } of prodQuant) {
+      await order.addProduct(prod, { through: { quantity: quant, unitPrice: prod.price }, transaction })
     }
 
-    order= await Order.findByPk(order.id,{
-      include: [{model: Product,as: 'products'}],transaction
+    order = await Order.findByPk(order.id, {
+      include: [{ model: Product, as: 'products' }], transaction
     })
 
     await transaction.commit()
@@ -186,7 +186,6 @@ const create = async (req, res) => {
     await transaction.rollback()
     res.status(500).send(err)
   }
-
 }
 
 // TODO: Implement the update function that receives a modified order and persists it in the database.
