@@ -162,10 +162,10 @@ const create = async (req, res) => {
   try {
     newOrder.userId = req.user.id
 
-    const prodQuant = arrayProductsQuantity(req.body.products, { transaction })
-    const price = totalPrice(prodQuant)
+    const prodQuant = await arrayProductsQuantity(req.body.products, { transaction })
+    const price = await totalPrice(prodQuant)
 
-    const priceAndSCosts = priceAndShippingCosts(newOrder, price)
+    const priceAndSCosts = await priceAndShippingCosts(newOrder, price)
     const orderPrice = priceAndSCosts[0]
     const shippingCosts = priceAndSCosts[1]
     newOrder.orderPrice = orderPrice

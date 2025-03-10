@@ -80,8 +80,26 @@ const create = [
 // 3. Check that products are available
 // 4. Check that all the products belong to the same restaurant of the originally saved order that is being edited.
 // 5. Check that the order is in the 'pending' state.
+const pendingState = async (state) => { // to do
+  return null
+}
+const idNotPresent = async (restaurantId) => { // to do
+  return null
+}
 const update = [
+  check('createdAt').exists().isDate({ format: 'YYYY-MM-DD hh:mm:ss' }),
+  check('startedAt').optional({ nullable: true, checkFalsy: true }).isDate({ format: 'YYYY-MM-DD hh:mm:ss' }),
+  check('sentAt').optional({ nullable: true, checkFalsy: true }).isDate({ format: 'YYYY-MM-DD hh:mm:ss' }),
+  check('deliveredAt').optional({ nullable: true, checkFalsy: true }).isDate({ format: 'YYYY-MM-DD hh:mm:ss' }),
+  check('price').exists().isFloat({ min: 0 }).toFloat(),
+  check('address').exists().isString().isLength({ min: 1, max: 255 }).trim(),
+  check('shippingCosts').exists().isFloat({ min: 0 }).toFloat(),
 
+  check('restaurantId').exists().custom(idNotPresent),
+  check('products').exists().notEmpty().custom(productsNotEmpty),
+  check('products').exists().custom(productsAvailable),
+  check('products').exists().custom(productsSameRestaurant),
+  check('state').exists().custom(pendingState)
 ]
 
 export { create, update }
