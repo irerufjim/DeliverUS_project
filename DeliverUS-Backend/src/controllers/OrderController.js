@@ -165,15 +165,15 @@ const create = async (req, res) => {
     const prodQuant = await arrayProductsQuantity(req.body.products, { transaction })
     const price = await totalPrice(prodQuant)
 
-    const priceAndSCosts = await priceAndShippingCosts(newOrder, price)
+    const priceAndSCosts = await priceAndShippingCosts(newOrder.restaurantId, price)
     const orderPrice = priceAndSCosts[0]
     const shippingCosts = priceAndSCosts[1]
-    newOrder.orderPrice = orderPrice
+    newOrder.price = orderPrice
     newOrder.shippingCosts = shippingCosts
-    let order = newOrder.save({ transaction })
+    let order = await newOrder.save({ transaction })
 
-    for (const { prod, quant } of prodQuant) {
-      await order.addProduct(prod, { through: { quantity: quant, unitPrice: prod.price }, transaction })
+    for (const { product, quantity } of prodQuant) {
+      await order.addProduct(product, { through: { quantity, unityPrice: product.price }, transaction })
     }
 
     order = await Order.findByPk(order.id, {
@@ -198,6 +198,8 @@ const update = async function (req, res) {
   // Use sequelizeSession to start a transaction
   const transaction = await sequelizeSession.transaction()
   const order = await Order.findByPk(req.params.orderId)
+  const prodQuant = await arrayProductsQuantity(req.body.products, { transaction })
+  const price = await totalPrice(prodQuant)
 
   try {
     if (!order) {
