@@ -205,9 +205,9 @@ const update = async (req, res) => {
 
     order.restaurantId = updatedOrderData.restaurantId || order.restaurantId
     order.status = updatedOrderData.status || order.status
+    const prodQuant = await arrayProductsQuantity(updatedOrderData.products, { transaction })
 
     if (updatedOrderData.products) {
-      const prodQuant = await arrayProductsQuantity(updatedOrderData.products, { transaction })
       const price = await totalPrice(prodQuant)
 
       const priceAndSCosts = await priceAndShippingCosts(order.restaurantId, price)
