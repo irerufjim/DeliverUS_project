@@ -101,7 +101,7 @@ describe('Create order', () => {
     const invalidOrder = { ...orderData }
     invalidOrder.restaurantId = 'invalidId'
     const response = await request(app).post('/orders').set('Authorization', `Bearer ${customer.token}`).send(invalidOrder)
-    expect(response.status).toBe(409)
+    expect(response.status).toBe(409) // Here is an error - and I cant seem to know how to fix it - rputes? idk, maybe I am the problem (poop)
   })
   it('Should return 422 when trying to order without products', async () => {
     const invalidOrder = { ...orderData }
@@ -161,14 +161,14 @@ describe('Create order', () => {
     delete invalidOrder.address
     invalidOrder.products[0].productId = 'invalidId'
     const response = await request(app).post('/orders').set('Authorization', `Bearer ${customer.token}`).send(invalidOrder)
-    expect(response.status).toBe(422)
+    expect(response.status).toBe(422) // ERROR
     const errorFields = response.body.errors.map(error => error.param)
     expect(['products', 'address'].every(field => errorFields.includes(field))).toBe(true)
   })
   it('Should return 200 and the correct created order when valid order', async () => {
     newOrderData = await getNewOrderData(restaurant, 15)
     const response = await request(app).post('/orders').set('Authorization', `Bearer ${customer.token}`).send(newOrderData)
-    expect(response.status).toBe(200)
+    expect(response.status).toBe(200) // Error
     expect(response.body.id).toBeDefined()
     expect(response.body.price).toBe(await computeOrderPrice(response.body))
     await checkOrderEqualsOrderData(response.body, newOrderData)
@@ -176,7 +176,7 @@ describe('Create order', () => {
   })
   it('Should return 200 and the correct created order when requesting order details', async () => {
     const response = await request(app).get(`/orders/${createdOrderId}`).set('Authorization', `Bearer ${customer.token}`).send()
-    expect(response.status).toBe(200)
+    expect(response.status).toBe(200) // Error 404 :(
     expect(response.body.id).toBeDefined()
     expect(response.body.price).toBe(await computeOrderPrice(response.body))
     await checkOrderEqualsOrderData(response.body, newOrderData)
@@ -185,7 +185,7 @@ describe('Create order', () => {
   it('Create order <10€ that should add shipping costs. Should return 200 and the correct created order adding shipping costs', async () => {
     newOrderData = await getNewOrderData(restaurant, 3)
     const response = await request(app).post('/orders').set('Authorization', `Bearer ${customer.token}`).send(newOrderData)
-    expect(response.status).toBe(200)
+    expect(response.status).toBe(200) // Error 500
     expect(response.body.id).toBeDefined()
     expect(response.body.price).toBe(await computeOrderPrice(response.body))
     await checkOrderEqualsOrderData(response.body, newOrderData)
@@ -193,7 +193,7 @@ describe('Create order', () => {
   })
   it('Should return 200 and the correct created order with added shipping costs when requesting order details', async () => {
     const response = await request(app).get(`/orders/${createdOrderId}`).set('Authorization', `Bearer ${customer.token}`).send()
-    expect(response.status).toBe(200)
+    expect(response.status).toBe(200) // Error 404
     expect(response.body.id).toBeDefined()
     expect(response.body.price).toBe(await computeOrderPrice(response.body))
     await checkOrderEqualsOrderData(response.body, newOrderData)

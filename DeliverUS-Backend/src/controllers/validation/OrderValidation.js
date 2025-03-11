@@ -1,12 +1,6 @@
-// TODO: Include validation rules for create that should:
-// 1. Check that restaurantId is present in the body and corresponds to an existing restaurant
-// 2. Check that products is a non-empty array composed of objects with productId and quantity greater than 0
-// 3. Check that products are available
-// 4. Check that all the products belong to the same restaurant
-
-import { Order, Restaurant } from '../../models/models.js'
+import { Product, Restaurant } from '../../models/models.js'
 import { check } from 'express-validator'
-
+// we have most of our errors in routes and validations
 const restaurantExists = async (restaurantId) => {
   try {
     const restaurant = await Restaurant.findByPk(restaurantId)
@@ -24,7 +18,9 @@ const productsNotEmpty = async (products) => {
   for (const { productId, quantity } of products) {
     if (quantity < 1) {
       return Promise.reject(new Error(`The quantity is ${quantity} and it must be greater than 0`))
-    } else if (productId < 1) {
+    }
+
+    if (productId < 1) {
       return Promise.reject(new Error(`The productId is ${productId} and it must be greater than 0`))
     }
   }
@@ -33,8 +29,10 @@ const productsNotEmpty = async (products) => {
 }
 
 const productsAvailable = async (products) => {
-  for (const { productId, availability } of products) {
-    if (availability === 0) {
+  for (const { productId } of products) {
+    const product = await Product.findByPk(productId)
+
+    if (product.availability === 0) {
       return Promise.reject(new Error(`Product ${productId} is not available`))
     }
   }
@@ -42,17 +40,25 @@ const productsAvailable = async (products) => {
   return Promise.resolve()
 }
 
-const productsSameRestaurant = async (products) => {
-  const orderRestId = Order.restaurantId // change to Restaurant.findByPk('restaurantId')
-  for (const { productId, restaurantId } of products) {
-    if (!(restaurantId === orderRestId)) {
-      return Promise.reject(new Error(`Product ${productId} does not belong to restaurant ${orderRestId}`))
+const productsSameRestaurant = async (products, { req }) => {
+  const restaurantId = req.body.restaurantId
+
+  for (const { productId } of products) {
+    const product = await Product.findByPk(productId)
+
+    if (!(product.restaurantId === restaurantId)) {
+      return Promise.reject(new Error(`Product ${productId} does not belong to restaurant ${restaurantId}`))
     }
   }
 
   return Promise.resolve()
 }
 
+// TODO: Include validation rules for create that should:
+// 1. Check that restaurantId is present in the body and corresponds to an existing restaurant
+// 2. Check that products is a non-empty array composed of objects with productId and quantity greater than 0
+// 3. Check that products are available
+// 4. Check that all the products belong to the same restaurant
 const create = [
   check('createdAt').exists().isDate({ format: 'YYYY-MM-DD hh:mm:ss' }),
   check('startedAt').optional({ nullable: true, checkFalsy: true }).isDate({ format: 'YYYY-MM-DD hh:mm:ss' }),
@@ -74,10 +80,24 @@ const create = [
 // 3. Check that products are available
 // 4. Check that all the products belong to the same restaurant of the originally saved order that is being edited.
 // 5. Check that the order is in the 'pending' state.
+const pendingState = async (state, req) => { // to do
+  return null
+}
+
 const update = [
-  check('restaurantId').not().exists(),
+  check('createdAt').exists().isDate({ format: 'YYYY-MM-DD hh:mm:ss' }),
+  check('startedAt').optional({ nullable: true, checkFalsy: true }).isDate({ format: 'YYYY-MM-DD hh:mm:ss' }),
+  check('sentAt').optional({ nullable: true, checkFalsy: true }).isDate({ format: 'YYYY-MM-DD hh:mm:ss' }),
+  check('deliveredAt').optional({ nullable: true, checkFalsy: true }).isDate({ format: 'YYYY-MM-DD hh:mm:ss' }),
+  check('price').exists().isFloat({ min: 0 }).toFloat(),
+  check('address').exists().isString().isLength({ min: 1, max: 255 }).trim(),
+  check('shippingCosts').exists().isFloat({ min: 0 }).toFloat(),
+
+  check('restaurantId').not().exists().custom(restaurantExists), // idk if it's right
   check('products').exists().notEmpty().custom(productsNotEmpty),
-  check('products').exists().custom(productsAvailable)
+  check('products').exists().custom(productsAvailable),
+  check('products').exists().custom(productsSameRestaurant),
+  check('state').exists().custom(pendingState)
 ]
 
 export { create, update }

@@ -126,7 +126,7 @@ const indexCustomer = async function (req, res) {
 // 3. In order to save the order and related products, start a transaction, store the order, store each product linea and commit the transaction
 // 4. If an exception is raised, catch it and rollback the transaction
 
-const priceAndShippingCosts = async (order, restaurantId, price) => {
+const priceAndShippingCosts = async (restaurantId, price) => {
   let orderPrice = price
   const restaurant = await Restaurant.findByPk(restaurantId)
   let shippingCosts = restaurant.shippingCosts
@@ -162,10 +162,10 @@ const create = async (req, res) => {
   try {
     newOrder.userId = req.user.id
 
-    const prodQuant = arrayProductsQuantity(req.body.products, { transaction })
-    const price = totalPrice(prodQuant)
+    const prodQuant = await arrayProductsQuantity(req.body.products, { transaction })
+    const price = await totalPrice(prodQuant)
 
-    const priceAndSCosts = priceAndShippingCosts(newOrder, price)
+    const priceAndSCosts = await priceAndShippingCosts(newOrder, price)
     const orderPrice = priceAndSCosts[0]
     const shippingCosts = priceAndSCosts[1]
     newOrder.orderPrice = orderPrice
@@ -205,7 +205,7 @@ const update = async function (req, res) {
       return res.status(404).send('Order is not found')
     }
 
-    const [updatedTotalPrice, shippingCosts] = await priceAndShippingCosts(order, order.restaurantId)
+    const [updatedTotalPrice, shippingCosts] = await priceAndShippingCosts(order, order.restaurantId) // Here it should be (restaurantId,price)
 
     await Order.update(
       {

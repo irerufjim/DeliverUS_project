@@ -22,6 +22,7 @@ const loadFileRoutes = function (app) {
       hasRole('customer'),
       // There's probably something here missing
       OrderValidation.create,
+      handleValidation, // I added this
       OrderController.create)
 
   app.route('/orders/:orderId/confirm')
