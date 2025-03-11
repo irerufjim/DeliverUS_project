@@ -1,4 +1,4 @@
-import { Product, Restaurant, Order } from '../../models/models.js'
+import { Product, Restaurant } from '../../models/models.js'
 import { check } from 'express-validator'
 
 // we have most of our errors in routes and validations
@@ -63,9 +63,10 @@ const productsSameRestaurant = async (products, { req }) => {
 const create = [
   check('address').exists().isString().isLength({ min: 1, max: 255 }).trim(),
   check('restaurantId').exists().isInt({ min: 1 }).toInt(),
-  check('restaurantId').custom(checkRestaurantExists),
   check('products').exists().notEmpty(),
-  check('products').exists().custom(productsNotZero),
+  check('products[*].quantity').exists().custom((_, { req }) => {
+    return productsNotZero(req.body.products)
+  }),
   check('products').exists().custom(productsAvailable),
   check('products').exists().custom(productsSameRestaurant)
 

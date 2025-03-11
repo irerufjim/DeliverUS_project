@@ -16,20 +16,21 @@ const checkOrderCustomer = async (req, res, next) => {
 // TODO: Implement the following function to check if the restaurant of the order exists
 const checkRestaurantExists = async (req, res, next) => {
   try {
-    const order = await Order.findByPk(req.params.orderId, {
+    const order = await Order.findByPk(req.body.restaurantId, {
       include: {
         model: Restaurant,
         as: 'restaurant'
       }
     })
-    if (!order.restaurant) {
-      return res.status(409).send('Restaurant does not exists')
+
+    if (order == null || order.restaurant == null) {
+      res.status(409).send('Restaurant does not exist')
+    } else {
+      next()
     }
-    next()
   } catch (err) {
-    return res.status(500).send(err)
+    res.status(500).send(err)
   }
-  return next()
 }
 
 const checkOrderOwnership = async (req, res, next) => {
