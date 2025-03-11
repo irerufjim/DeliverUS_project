@@ -26,7 +26,7 @@ const checkRestaurantExists = async (req, res, next) => {
       }
     })
     if (!order.restaurant) {
-      return res.status(404).send('Restaurant does not exists')
+      return res.status(409).send('Restaurant does not exists')
     }
     next()
   } catch (err) {
