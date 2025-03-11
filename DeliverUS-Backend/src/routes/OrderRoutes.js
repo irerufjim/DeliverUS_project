@@ -57,7 +57,6 @@ const loadFileRoutes = function (app) {
   app.route('/orders/:orderId')
     .get(
       isLoggedIn,
-      hasRole('customer'),
       checkEntityExists(Order, 'orderId'),
       OrderMiddleware.checkOrderVisible,
       OrderController.show)
