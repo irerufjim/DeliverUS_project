@@ -194,38 +194,49 @@ const create = async (req, res) => {
 // 2. If price is less or equals to 10€, shipping costs have to be restaurant default shipping costs and have to be added to the order total price
 // 3. In order to save the updated order and updated products, start a transaction, update the order, remove the old related OrderProducts and store the new product lines, and commit the transaction
 // 4. If an exception is raised, catch it and rollback the transaction
-const update = async function (req, res) {
-  // Use sequelizeSession to start a transaction
+const update = async (req, res) => {
+  const { orderId } = req.params
+  const updatedOrderData = req.body
+
   const transaction = await sequelizeSession.transaction()
-  const order = await Order.findByPk(req.params.orderId)
-  const prodQuant = await arrayProductsQuantity(req.body.products, { transaction })
-  const price = await totalPrice(prodQuant)
 
   try {
-    const [updatedTotalPrice, shippingCosts] = await priceAndShippingCosts(order.restaurantId, price)
+    let order = await Order.findByPk(orderId, { transaction })
 
-    order.price = updatedTotalPrice
-    order.shippingCosts = shippingCosts
-    order.address = req.body.address
-    await Order.update(order.toJSON(), { where: { id: order.id }, transaction })
-    await order.Product([], { transaction })
+    order.restaurantId = updatedOrderData.restaurantId || order.restaurantId
+    order.status = updatedOrderData.status || order.status
 
-    for (const product of req.body.product) {
-      await Product.update(
-        { price: product.price },
-        { where: { id: product.id, orderId: order.id }, transaction }
-      )
+    if (updatedOrderData.products) {
+      const prodQuant = await arrayProductsQuantity(updatedOrderData.products, { transaction })
+      const price = await totalPrice(prodQuant)
+
+      const priceAndSCosts = await priceAndShippingCosts(order.restaurantId, price)
+      const orderPrice = priceAndSCosts[0]
+      const shippingCosts = priceAndSCosts[1]
+
+      order.price = orderPrice
+      order.shippingCosts = shippingCosts
     }
+    order = await order.save({ transaction })
 
-    const updatedOrder = await Order.findByPk(order.id, {
-      include: [{ model: Product, as: 'products' }], transaction
+    await order.removeProducts(null, { transaction })
+
+    if (updatedOrderData.products) {
+      for (const { product, quantity } of prodQuant) {
+        await order.addProduct(product, { through: { quantity, unityPrice: product.price }, transaction })
+      }
+    }
+    order = await Order.findByPk(order.id, {
+      include: [{ model: Product, as: 'products' }],
+      transaction
     })
 
     await transaction.commit()
-    res.json(updatedOrder)
+
+    res.json(order)
   } catch (err) {
     await transaction.rollback()
-    res.status(500).send(err)
+    res.status(500).send(err.message || err)
   }
 }
 
