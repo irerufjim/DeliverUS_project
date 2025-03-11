@@ -71,14 +71,14 @@ const create = [
 
 ]
 
-const checkPendingState = async (value, { req }) => {
-  const order = await Order.findByPk(req.body.orderId)
-  if (order.status !== 'pending') {
-    return Promise.reject(new Error(`The order status is ${order.status}`))
-  } else {
-    return Promise.resolve()
-  }
-}
+// const checkState = async (value, { req }) => {
+//   const order = await Order.findByPk(req.params.orderId)
+//   if (order.status !== 'pending') {
+//     return Promise.reject(new Error(`The order status is ${order.status}`))
+//   } else {
+//     return Promise.resolve()
+//   }
+// }
 
 const productsSameRestaurantOriginalOrder = async (value, { req }) => {
   return null
@@ -95,8 +95,8 @@ const update = [
   check('restaurantId').not().exists(),
   check('products').exists().notEmpty().custom(productsNotZero),
   check('products').exists().custom(productsAvailable),
-  check('products').exists().custom(productsSameRestaurantOriginalOrder),
-  check('state').exists().custom(checkPendingState)
+  check('products').exists().custom(productsSameRestaurantOriginalOrder)
+  // check('state').exists().custom(checkState)
 ]
 
 export { create, update }

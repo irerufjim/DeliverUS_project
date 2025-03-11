@@ -63,6 +63,7 @@ const loadFileRoutes = function (app) {
       hasRole('customer'),
       checkEntityExists(Order, 'orderId'),
       OrderMiddleware.checkOrderCustomer,
+      OrderMiddleware.checkOrderIsPending,
       OrderValidation.update,
       handleValidation,
       OrderController.update
