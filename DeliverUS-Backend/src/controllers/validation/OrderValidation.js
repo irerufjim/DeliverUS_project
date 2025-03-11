@@ -81,8 +81,17 @@ const create = [
 //   }
 // }
 
-const productsSameRestaurantOriginalOrder = async (value, { req }) => {
-  return null
+const productsSameRestaurantOriginalOrder = async (products, { req }) => {
+  const restaurantId = req.body.restaurantId
+
+  for (const { productId } of products) {
+    const product = await Product.findByPk(productId)
+
+    if (!(product.restaurantId === restaurantId)) {
+      return Promise.reject(new Error(`Product ${productId} does not belong to restaurant ${restaurantId}`))
+    }
+  }
+  return Promise.resolve()
 }
 
 // TODO: Include validation rules for update that should:
@@ -94,7 +103,9 @@ const productsSameRestaurantOriginalOrder = async (value, { req }) => {
 const update = [
   check('address').exists().isString().isLength({ min: 1, max: 255 }).trim(),
   check('restaurantId').not().exists(),
-  check('products').exists().notEmpty().custom(productsNotZero),
+  check('products[*].quantity').exists().custom((_, { req }) => {
+    return productsNotZero(req.body.products)
+  }),
   check('products').exists().custom(productsAvailable),
   check('products').exists().custom(productsSameRestaurantOriginalOrder)
   // check('state').exists().custom(checkState)
