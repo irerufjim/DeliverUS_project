@@ -72,6 +72,7 @@ const loadFileRoutes = function (app) {
       isLoggedIn,
       hasRole('customer'),
       checkEntityExists(Order, 'orderId'),
+      OrderMiddleware.checkOrderIsPending,
       OrderMiddleware.checkOrderCustomer,
       OrderController.destroy
     )
