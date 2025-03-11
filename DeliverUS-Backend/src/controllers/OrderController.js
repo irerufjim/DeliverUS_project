@@ -232,16 +232,38 @@ const update = async function (req, res) {
 // TODO: Implement the destroy function that receives an orderId as path param and removes the associated order from the database.
 // Take into account that:
 // 1. The migration include the "ON DELETE CASCADE" directive so OrderProducts related to this order will be automatically removed.
+
+const checkOrderState = async function (value, { req }) {
+  const ord = await Order.findByPk(req.body.orderId)
+  let status = null
+  if (!ord.startedAt) {
+    status = 'pending'
+  } else if (ord.startedAt && !ord.sentAt) {
+    status = 'in process'
+  } else if (ord.startedAt && ord.sentAt && !ord.deliveredAt) {
+    status = 'sent'
+  } else {
+    status = 'delivered'
+  }
+  return status
+}
+
 const destroy = async function (req, res) {
   try {
-    const result = await Order.destroy({ where: { id: req.params.orderId } })
-    let message = ''
-    if (result === 1) {
-      message = 'Order with id ' + req.params.orderId + ' destroyed successfully'
-    } else {
-      message = 'Order could not be destroyed'
+    const ord = await Order.findByPk(req.body.orderId)
+    const status = await checkOrderState(null, { req })
+
+    switch (status) {
+      case 'pending':
+        await ord.destroy()
+        return res.status(200)
+      case 'in process':
+        return res.status(409)
+      case 'sent':
+        return res.stauts(409)
+      case 'delivered':
+        return res.status(409)
     }
-    res.json(message)
   } catch (err) {
     res.status(500).send(err)
   }
