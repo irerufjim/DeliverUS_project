@@ -33,7 +33,7 @@ const productsAvailable = async (products) => {
   for (const { productId } of products) {
     const product = await Product.findByPk(productId)
 
-    if (product.availability === 0) {
+    if (!product.availability) {
       return Promise.reject(new Error(`Product ${productId} is not available`))
     }
   }
