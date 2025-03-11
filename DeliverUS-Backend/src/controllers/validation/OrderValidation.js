@@ -5,12 +5,12 @@ const restaurantExists = async (restaurantId) => {
   try {
     const restaurant = await Restaurant.findByPk(restaurantId)
     if (restaurant) {
-      Promise.resolve()
+      return Promise.resolve()
     } else {
-      Promise.reject(new Error(`The restaurant with id ${restaurantId} does not exist.`))
+      return Promise.reject(new Error(`The restaurant with id ${restaurantId} does not exist.`))
     }
   } catch (err) {
-    Promise.reject(new Error(err))
+    return Promise.reject(new Error(err))
   }
 }
 
