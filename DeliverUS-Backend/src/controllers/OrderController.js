@@ -202,21 +202,13 @@ const update = async function (req, res) {
   const price = await totalPrice(prodQuant)
 
   try {
-    if (!order) {
-      await transaction.rollback()
-      return res.status(404).send('Order is not found')
-    }
+    const [updatedTotalPrice, shippingCosts] = await priceAndShippingCosts(order.restaurantId, price)
 
-    const [updatedTotalPrice, shippingCosts] = await priceAndShippingCosts(order, order.restaurantId) // Here it should be (restaurantId,price)
-
-    await Order.update(
-      {
-        orderPrice: updatedTotalPrice,
-        shippingCosts,
-        address: req.body.address
-      },
-      { where: { id: order.id }, transaction }
-    )
+    order.price = updatedTotalPrice
+    order.shippingCosts = shippingCosts
+    order.address = req.body.address
+    await Order.update(order.toJSON(), { where: { id: order.id }, transaction })
+    await order.Product([], { transaction })
 
     for (const product of req.body.product) {
       await Product.update(
@@ -224,12 +216,6 @@ const update = async function (req, res) {
         { where: { id: product.id, orderId: order.id }, transaction }
       )
     }
-
-    // order.orderPrice = updatedTotalPrice
-    // order.shippingCosts = shippingCosts
-    // order.address = req.body.address
-    // await Order.update(order.toJSON(), { where: { id: order.id }, transaction })
-    // eliminate old products await order.Product([], { transaction })
 
     const updatedOrder = await Order.findByPk(order.id, {
       include: [{ model: Product, as: 'products' }], transaction
