@@ -15,14 +15,12 @@ const loadFileRoutes = function (app) {
     .get(
       isLoggedIn,
       hasRole('customer'),
-      // There's probably something here missing
       OrderController.indexCustomer)
     .post(
       isLoggedIn,
       hasRole('customer'),
-      // There's probably something here missing
       OrderValidation.create,
-      handleValidation, // I added this
+      handleValidation,
       OrderController.create)
 
   app.route('/orders/:orderId/confirm')
