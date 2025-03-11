@@ -4,9 +4,6 @@ import { Order, Restaurant } from '../models/models.js'
 const checkOrderCustomer = async (req, res, next) => {
   try {
     const order = await Order.findByPk(req.params.orderId)
-    if (!order) {
-      return res.status(404).send('Order is not found')
-    }
     if (order.userId !== req.user.id) {
       return res.status(403).send('Order does not belong to the user')
     }
@@ -26,7 +23,7 @@ const checkRestaurantExists = async (req, res, next) => {
       }
     })
     if (!order.restaurant) {
-      return res.status(404).send('Restaurant does not exists')
+      return res.status(409).send('Restaurant does not exists')
     }
     next()
   } catch (err) {

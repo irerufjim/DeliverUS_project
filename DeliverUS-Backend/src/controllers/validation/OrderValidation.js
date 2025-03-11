@@ -4,11 +4,11 @@ import { check } from 'express-validator'
 // we have most of our errors in routes and validations
 const checkRestaurantExists = async (value, { req }) => {
   try {
-    const restaurant = await Restaurant.findByPk(req.body.restaurantId)
-    if (restaurant === null) {
-      return Promise.reject(new Error(`The restaurant with id ${req.body.restaurantId} does not exist.`))
+    const restaurant = await Restaurant.findByPk(restaurantId)
+    if (restaurant) {
+      Promise.resolve()
     } else {
-      return Promise.resolve()
+      Promise.reject(new Error(`The restaurant with id ${restaurantId} does not exist.`))
     }
   } catch (err) {
     return Promise.reject(new Error(err))
