@@ -93,7 +93,7 @@ const update = [
   check('address').exists().isString().isLength({ min: 1, max: 255 }).trim(),
   check('shippingCosts').exists().isFloat({ min: 0 }).toFloat(),
 
-  check('restaurantId').not().exists().custom(restaurantExists), // idk if it's right
+  check('restaurantId').not().exists(),
   check('products').exists().notEmpty().custom(productsNotEmpty),
   check('products').exists().custom(productsAvailable),
   check('products').exists().custom(productsSameRestaurant),
