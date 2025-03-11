@@ -1,17 +1,17 @@
-import { Order, Product, Restaurant } from '../../models/models.js'
+import { Product, Restaurant, Order } from '../../models/models.js'
 import { check } from 'express-validator'
 
 // we have most of our errors in routes and validations
-const checkRestaurantExists = async (restaurantId) => {
+const checkRestaurantExists = async (value, { req }) => {
   try {
-    const restaurant = await Restaurant.findByPk(restaurantId)
+    const restaurant = await Restaurant.findByPk(req.body.restaurantId)
     if (restaurant) {
       Promise.resolve()
     } else {
-      Promise.reject(new Error(`The restaurant with id ${restaurantId} does not exist.`))
+      Promise.reject(new Error(`The restaurant with id ${req.body.restaurantId} does not exist.`))
     }
   } catch (err) {
-    return Promise.reject(err)
+    return Promise.reject(new Error(err))
   }
 }
 
@@ -55,35 +55,6 @@ const productsSameRestaurant = async (products, { req }) => {
   return Promise.resolve()
 }
 
-const productsSameRestaurantUpdate = async (products, { req }) => {
-  // return Promise.resolve()
-
-  try {
-    const order = await Order.findByPk(req.params.orderId, {
-      include: [
-        {
-          model: Restaurant,
-          as: 'restaurant'
-        }
-      ]
-    })
-
-    if (!order.restaurant) {
-      return Promise.reject(new Error('Restaurant does not exist'))
-    }
-
-    return await productsSameRestaurant(products, {
-      req: {
-        body: {
-          restaurantId: order.restaurantId
-        }
-      }
-    })
-  } catch (err) {
-    return Promise.reject(err)
-  }
-}
-
 // TODO: Include validation rules for create that should:
 // 1. Check that restaurantId is present in the body and corresponds to an existing restaurant
 // 2. Check that products is a non-empty array composed of objects with productId and quantity greater than 0
@@ -114,12 +85,17 @@ const checkPendingState = async (value, { req }) => {
   }
 }
 
+const productsSameRestaurantOriginalOrder = async (value, { req }) => {
+  return null
+}
+
 const update = [
+  check('address').exists().isString().isLength({ min: 1, max: 255 }).trim(),
   check('restaurantId').not().exists(),
   check('products').exists().notEmpty().custom(productsNotZero),
   check('products').exists().custom(productsAvailable),
-  check('products').exists().custom(productsSameRestaurantUpdate),
-  check('state').optional({ nullable: true, checkFalsy: true }).custom(checkPendingState)
+  check('products').exists().custom(productsSameRestaurantOriginalOrder),
+  check('state').exists().custom(checkPendingState)
 ]
 
 export { create, update }
