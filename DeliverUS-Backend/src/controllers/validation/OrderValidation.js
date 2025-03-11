@@ -1,20 +1,21 @@
-import { Product, Restaurant } from '../../models/models.js'
+import { Product, Restaurant, Order } from '../../models/models.js'
 import { check } from 'express-validator'
+
 // we have most of our errors in routes and validations
-const restaurantExists = async (restaurantId) => {
+const checkRestaurantExists = async (value, { req }) => {
   try {
-    const restaurant = await Restaurant.findByPk(restaurantId)
-    if (restaurant) {
-      Promise.resolve()
+    const restaurant = await Restaurant.findByPk(req.body.restaurantId)
+    if (restaurant === null) {
+      return Promise.reject(new Error(`The restaurant with id ${req.body.restaurantId} does not exist.`))
     } else {
-      Promise.reject(new Error(`The restaurant with id ${restaurantId} does not exist.`))
+      return Promise.resolve()
     }
   } catch (err) {
-    Promise.reject(new Error(err))
+    return Promise.reject(new Error(err))
   }
 }
 
-const productsNotEmpty = async (products) => {
+const productsNotZero = async (products) => {
   for (const { productId, quantity } of products) {
     if (quantity < 1) {
       return Promise.reject(new Error(`The quantity is ${quantity} and it must be greater than 0`))
@@ -60,16 +61,11 @@ const productsSameRestaurant = async (products, { req }) => {
 // 3. Check that products are available
 // 4. Check that all the products belong to the same restaurant
 const create = [
-  // check('createdAt').exists().isDate({ format: 'YYYY-MM-DD hh:mm:ss' }),
-  // check('startedAt').optional({ nullable: true, checkFalsy: true }).isDate({ format: 'YYYY-MM-DD hh:mm:ss' }),
-  // check('sentAt').optional({ nullable: true, checkFalsy: true }).isDate({ format: 'YYYY-MM-DD hh:mm:ss' }),
-  // check('deliveredAt').optional({ nullable: true, checkFalsy: true }).isDate({ format: 'YYYY-MM-DD hh:mm:ss' }),
-  // check('price').exists().isFloat({ min: 0 }).toFloat(),
   check('address').exists().isString().isLength({ min: 1, max: 255 }).trim(),
-  // check('shippingCosts').exists().isFloat({ min: 0 }).toFloat(),
-
-  check('restaurantId').exists().custom(restaurantExists),
-  check('products').exists().notEmpty().custom(productsNotEmpty),
+  check('restaurantId').exists().isInt({ min: 1 }).toInt(),
+  check('restaurantId').custom(checkRestaurantExists),
+  check('products').exists().notEmpty(),
+  check('products').exists().custom(productsNotZero),
   check('products').exists().custom(productsAvailable),
   check('products').exists().custom(productsSameRestaurant)
 
@@ -80,24 +76,26 @@ const create = [
 // 3. Check that products are available
 // 4. Check that all the products belong to the same restaurant of the originally saved order that is being edited.
 // 5. Check that the order is in the 'pending' state.
-const pendingState = async (state, req) => { // to do
+const checkPendingState = async (value, { req }) => {
+  const order = await Order.findByPk(req.body.orderId)
+  if (order.status !== 'pending') {
+    return Promise.reject(new Error(`The order status is ${order.status}`))
+  } else {
+    return Promise.resolve()
+  }
+}
+
+const productsSameRestaurantOriginalOrder = async () => {
   return null
 }
 
 const update = [
-  check('createdAt').exists().isDate({ format: 'YYYY-MM-DD hh:mm:ss' }),
-  check('startedAt').optional({ nullable: true, checkFalsy: true }).isDate({ format: 'YYYY-MM-DD hh:mm:ss' }),
-  check('sentAt').optional({ nullable: true, checkFalsy: true }).isDate({ format: 'YYYY-MM-DD hh:mm:ss' }),
-  check('deliveredAt').optional({ nullable: true, checkFalsy: true }).isDate({ format: 'YYYY-MM-DD hh:mm:ss' }),
-  check('price').exists().isFloat({ min: 0 }).toFloat(),
   check('address').exists().isString().isLength({ min: 1, max: 255 }).trim(),
-  check('shippingCosts').exists().isFloat({ min: 0 }).toFloat(),
-
   check('restaurantId').not().exists(),
-  check('products').exists().notEmpty().custom(productsNotEmpty),
+  check('products').exists().notEmpty().custom(productsNotZero),
   check('products').exists().custom(productsAvailable),
-  check('products').exists().custom(productsSameRestaurant),
-  check('state').exists().custom(pendingState)
+  check('products').exists().custom(productsSameRestaurantOriginalOrder),
+  check('state').exists().custom(checkPendingState)
 ]
 
 export { create, update }
