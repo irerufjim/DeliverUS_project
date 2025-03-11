@@ -1,4 +1,4 @@
-import { Product, Restaurant, Order } from '../../models/models.js'
+import { Product, Restaurant } from '../../models/models.js'
 import { check } from 'express-validator'
 
 // we have most of our errors in routes and validations
