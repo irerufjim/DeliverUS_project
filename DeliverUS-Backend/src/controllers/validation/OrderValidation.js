@@ -58,15 +58,6 @@ const create = [
 
 ]
 
-// const checkState = async (value, { req }) => {
-//   const order = await Order.findByPk(req.params.orderId)
-//   if (order.status !== 'pending') {
-//     return Promise.reject(new Error(`The order status is ${order.status}`))
-//   } else {
-//     return Promise.resolve()
-//   }
-// }
-
 const productsSameRestaurantOriginalOrder = async (products, { req }) => {
   const first = await Product.findByPk(products[0].productId)
 
@@ -94,7 +85,6 @@ const update = [
   }),
   check('products').exists().custom(productsAvailable),
   check('products').exists().custom(productsSameRestaurantOriginalOrder)
-  // check('state').exists().custom(checkState)
 ]
 
 export { create, update }
