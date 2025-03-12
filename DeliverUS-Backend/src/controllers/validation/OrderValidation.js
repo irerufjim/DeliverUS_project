@@ -1,19 +1,5 @@
-import { Product, Restaurant } from '../../models/models.js'
+import { Product } from '../../models/models.js'
 import { check } from 'express-validator'
-
-// we have most of our errors in routes and validations
-const checkRestaurantExists = async (value, { req }) => {
-  try {
-    const restaurant = await Restaurant.findByPk(req.body.restaurantId)
-    if (restaurant) {
-      Promise.resolve()
-    } else {
-      Promise.reject(new Error(`The restaurant with id ${req.body.restaurantId} does not exist.`))
-    }
-  } catch (err) {
-    return Promise.reject(new Error(err))
-  }
-}
 
 const productsNotZero = async (products) => {
   for (const { productId, quantity } of products) {

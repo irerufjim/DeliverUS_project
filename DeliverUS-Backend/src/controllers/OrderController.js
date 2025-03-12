@@ -219,7 +219,7 @@ const update = async (req, res) => {
     }
     order = await order.save({ transaction })
 
-    await order.removeProducts(null, { transaction })
+    await order.setProducts([], { transaction })
 
     if (updatedOrderData.products) {
       for (const { product, quantity } of prodQuant) {
