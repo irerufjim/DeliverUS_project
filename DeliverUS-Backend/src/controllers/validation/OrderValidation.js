@@ -82,13 +82,13 @@ const create = [
 // }
 
 const productsSameRestaurantOriginalOrder = async (products, { req }) => {
-  const restaurantId = req.body.restaurantId
+  const first = await Product.findByPk(products[0].productId)
 
   for (const { productId } of products) {
     const product = await Product.findByPk(productId)
 
-    if (!(product.restaurantId === restaurantId)) {
-      return Promise.reject(new Error(`Product ${productId} does not belong to restaurant ${restaurantId}`))
+    if (!(product.restaurantId === first.restaurantId)) {
+      return Promise.reject(new Error(`Product ${productId} does not belong to restaurant ${first.restaurantId}`))
     }
   }
   return Promise.resolve()
