@@ -204,7 +204,7 @@ const update = async (req, res) => {
     let order = await Order.findByPk(orderId, { transaction })
 
     order.restaurantId = updatedOrderData.restaurantId || order.restaurantId
-    order.status = updatedOrderData.status || order.status
+
     const prodQuant = await arrayProductsQuantity(updatedOrderData.products, { transaction })
 
     if (updatedOrderData.products) {
