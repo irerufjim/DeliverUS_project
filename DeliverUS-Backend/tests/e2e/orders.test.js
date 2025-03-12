@@ -101,7 +101,7 @@ describe('Create order', () => {
     const invalidOrder = { ...orderData }
     invalidOrder.restaurantId = 'invalidId'
     const response = await request(app).post('/orders').set('Authorization', `Bearer ${customer.token}`).send(invalidOrder)
-    expect(response.status).toBe(409) // Here is an error - and I cant seem to know how to fix it - rputes? idk, maybe I am the problem (poop)
+    expect(response.status).toBe(409)
   })
   it('Should return 422 when trying to order without products', async () => {
     const invalidOrder = { ...orderData }
