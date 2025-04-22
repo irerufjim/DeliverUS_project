@@ -5,6 +5,7 @@ import TextSemiBold from '../../components/TextSemibold'
 import TextRegular from '../../components/TextRegular'
 import * as GlobalStyles from '../../styles/GlobalStyles' // Imported globally to practise a different import style unlike that of RestaurantDetailScreen
 import { getAll, getRestaurants, remove } from '../../api/RestaurantEndpoints'
+import { getPopularProducts, getProducts } from '../../api/ProductEndpoints'
 import { showMessage } from 'react-native-flash-message'
 import { API_BASE_URL } from '@env'
 import { MaterialCommunityIcons } from '@expo/vector-icons'
@@ -16,6 +17,7 @@ import DeleteModal from '../../components/DeleteModal'
 export default function RestaurantsScreen ({ navigation, route }) {
   // TODO: Create a state for storing the restaurantss
   const [restaurants, setRestaurants] = useState([])
+  const [topThreeProducts, setTopThreeProducts] = useState([])
 
   useEffect(() => {
     // TODO: Fetch all restaurants and set them to state.
@@ -24,6 +26,24 @@ export default function RestaurantsScreen ({ navigation, route }) {
 
     // TODO: set restaurants to state
   }, [route])
+
+  useEffect(() => {
+    fectchTopThreeProducts()
+  }, [])
+
+  const fectchTopThreeProducts = async () => {
+    try {
+      const allProducts = await getPopularProducts()
+      setTopThreeProducts(allProducts)
+    } catch (error) {
+      showMessage({
+        message: `There was an error while retrieving top 3 products. ${error} `,
+        type: 'error',
+        style: GlobalStyles.flashStyle,
+        titleStyle: GlobalStyles.flashTextStyle
+      })
+    }
+  }
 
   const fetchRestaurants = async () => {
     try {
@@ -39,7 +59,7 @@ export default function RestaurantsScreen ({ navigation, route }) {
     }
   }
   /*
-  const renderHeader = ({ item }) => {
+  const renderHeader = () => {
     return (
         <>
         {restaurants.length > 0 &&
@@ -65,6 +85,33 @@ export default function RestaurantsScreen ({ navigation, route }) {
       </>
     )
   } */
+
+  const renderTopProducts = ({ item }) => {
+    return (
+      <ImageCard
+        imageUri={item.image ? { uri: API_BASE_URL + '/' + item.image } : restaurantLogo}
+        title={item.name}
+        onPress={() => {
+          navigation.navigate('RestaurantDetailScreen', { id: item.restaurantId })
+        }}
+      >
+        <TextRegular numberOfLines={2}>{item.description}</TextRegular>
+        <TextSemiBold>Price: <TextSemiBold textStyle={{ color: GlobalStyles.brandPrimary }}>{item.price.toFixed(2)}€</TextSemiBold></TextSemiBold>
+      </ImageCard>
+    )
+  }
+
+  const renderHeaderTopProducts = () => {
+    return (
+      <FlatList
+        horizontal= {true}
+        data = {topThreeProducts}
+        style = {styles.container}
+        renderItem = {renderTopProducts}
+      />
+    )
+  }
+
   const renderRestaurant = ({ item }) => {
     return (
       <ImageCard
@@ -107,17 +154,15 @@ export default function RestaurantsScreen ({ navigation, route }) {
       </Pressable>
     </View> */
     <>
-      <TextSemiBold>FR7: Show top 3 products.</TextSemiBold>
-      <TextRegular>Customers will be able to query top 3 products from all restaurants. Top products are the most popular ones, in other words the best sellers.</TextRegular>
       <FlatList
-        // ListHeaderComponent={renderDetails}
+        ListHeaderComponent={renderHeaderTopProducts}
         style={styles.container}
         data={restaurants}
         renderItem={renderRestaurant}
         keyExtractor={item => item.id.toString()}
         ListEmptyComponent={() => (
           <TextRegular textStyle={styles.emptyList}>
-            No restaurants were retreived. Are you logged in?
+            No restaurants were retreived.
           </TextRegular>
         )}
       />
@@ -137,6 +182,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     margin: 50
   }, */
+  container: {
+    flex: 1,
+    margin: 50,
+    padding: 5
+  },
   button: {
     borderRadius: 8,
     height: 40,
