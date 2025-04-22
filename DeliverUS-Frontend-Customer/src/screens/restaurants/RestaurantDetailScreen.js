@@ -1,6 +1,6 @@
 /* eslint-disable react/prop-types */
-import React, { useEffect, useState } from 'react'
-import { StyleSheet, View, FlatList, ImageBackground, Image } from 'react-native'
+import React, { useContext, useEffect, useState } from 'react'
+import { StyleSheet, View, FlatList, ImageBackground, Image, Pressable, TextInput } from 'react-native'
 import { showMessage } from 'react-native-flash-message'
 import { getDetail } from '../../api/RestaurantEndpoints'
 import ImageCard from '../../components/ImageCard'
@@ -10,13 +10,77 @@ import { brandPrimary, brandPrimaryTap, brandSecondary, flashStyle, flashTextSty
 import defaultProductImage from '../../../assets/product.jpeg'
 import { API_BASE_URL } from '@env'
 import * as GlobalStyles from '../../styles/GlobalStyles'
+import { AuthorizationContext } from '../../context/AuthorizationContext'
 
 export default function RestaurantDetailScreen ({ navigation, route }) {
   const [restaurant, setRestaurant] = useState({})
+  const [order, setOrder] = useState({})
+  const { loggedInUser } = useContext(AuthorizationContext)
 
   useEffect(() => {
     fetchRestaurantDetail()
-  }, [route])
+  }, [loggedInUser, route])
+
+  const fetchRestaurantDetail = async () => {
+    try {
+      const fetchedRestaurant = await getDetail(route.params.id)
+      setRestaurant(fetchedRestaurant)
+    } catch (error) {
+      showMessage({
+        message: `There was an error while retrieving restaurant details (id ${route.params.id}). ${error}`,
+        type: 'error',
+        style: GlobalStyles.flashStyle,
+        titleStyle: GlobalStyles.flashTextStyle
+      })
+    }
+  }
+
+  const getOrderTotal = () => {
+    console.log(order)
+    return Object.entries(order).map(pair => {
+      return restaurant.products.find(p => p.id === parseInt(pair[0])).price * pair[1]
+    }).reduce((prev, cur) => prev + cur, 0)
+  }
+
+  const getOrderWithShipping = () => {
+    const total = getOrderTotal()
+
+    return total > 10 ? total : total + restaurant.shippingCosts
+  }
+
+  const updatePriceQuantity = (val, item) => {
+    const newOrder = { ...order }
+    const quantity = parseInt(val)
+
+    if (quantity == null || isNaN(quantity) || quantity <= 0) {
+      delete newOrder[item.id]
+    } else {
+      newOrder[item.id] = quantity
+    }
+
+    setOrder(newOrder)
+  }
+
+  const handlePlaceOrder = () => {
+    if (loggedInUser != null) {
+      navigation.navigate('RestaurantPlaceOrderScreen', {
+        order,
+        totalCost: getOrderWithShipping(),
+        shippingCosts: getOrderTotal() <= 10 ? restaurant.shippingCosts : 0,
+        id: route.params.id
+      })
+
+      setOrder({})
+    } else {
+      showMessage({
+        message: 'You need to be logged in to place an order.',
+        type: 'warning',
+        style: GlobalStyles.flashStyle,
+        titleStyle: GlobalStyles.flashTextStyle
+      })
+      navigation.navigate('Profile', { screen: 'LoginScreen' })
+    }
+  }
 
   const renderHeader = () => {
     return (
@@ -41,18 +105,96 @@ export default function RestaurantDetailScreen ({ navigation, route }) {
     )
   }
 
-  const renderProduct = ({ item }) => {
-    return (
-      <ImageCard
-        imageUri={item.image ? { uri: API_BASE_URL + '/' + item.image } : undefined}
-        title={item.name}
+  const renderFooter = () => {
+    return restaurant.shippingCosts && (
+      <View
+        style={styles.footer}
       >
-        <TextRegular numberOfLines={2}>{item.description}</TextRegular>
-        <TextSemiBold textStyle={styles.price}>{item.price.toFixed(2)}€</TextSemiBold>
-        {!item.availability &&
-          <TextRegular textStyle={styles.availability }>Not available</TextRegular>
+        <TextSemiBold>
+          Shipping cost is free if the total price is more than 10€
+        </TextSemiBold>
+        {
+          Object.keys(order).length > 0 && (
+            <>
+              <TextSemiBold
+                textStyle={{
+                  ...styles.textTitle,
+                  color: 'black'
+                }}
+              >
+                Total: {getOrderTotal().toFixed(2)}€ {getOrderTotal() > 10 ? '' : `+ ${restaurant.shippingCosts.toFixed(2)}€`} {getOrderTotal() > 10 ? '' : `= ${getOrderWithShipping().toFixed(2)}€`}
+              </TextSemiBold>
+              <Pressable
+                onPress={handlePlaceOrder}
+                style={({ pressed }) => [
+                  {
+                    backgroundColor: pressed ? GlobalStyles.brandBlueTap : GlobalStyles.brandGreen
+                  },
+                  styles.actionButton
+                ]}>
+                <TextRegular textStyle={styles.text}>
+                  Place order
+                </TextRegular>
+              </Pressable>
+              <Pressable
+                onPress={() => setOrder({})}
+                style={({ pressed }) => [
+                  {
+                    backgroundColor: pressed ? GlobalStyles.brandPrimaryTap : GlobalStyles.brandPrimary
+                  },
+                  styles.actionButton
+                ]}>
+                <TextRegular textStyle={styles.text}>
+                  Discard
+                </TextRegular>
+              </Pressable>
+            </>
+          )
         }
-      </ImageCard>
+      </View>
+    )
+  }
+
+  const renderProduct = ({ item, index }) => {
+    return (
+      <View>
+        <ImageCard
+          imageUri={item.image ? { uri: API_BASE_URL + '/' + item.image } : undefined}
+          title={item.name}
+        >
+          <TextRegular numberOfLines={2}>{item.description}</TextRegular>
+          <TextSemiBold textStyle={styles.price}>{item.price.toFixed(2)}€</TextSemiBold>
+          {!item.availability &&
+            <TextRegular textStyle={styles.availability}>Not available</TextRegular>
+          }
+          {
+            item.availability && (
+              <View
+                style={styles.prodPriceQuant}
+              >
+                <View>
+                  <TextRegular>
+                    Select quantity:
+                  </TextRegular>
+                  <TextInput
+                    name='quantity'
+                    value={order[item.id] || 0}
+                    placeholder='quantity'
+                    keyboardType='numeric'
+                    onChangeText={val => updatePriceQuantity(val, item)}
+                    style={styles.quantInput}
+                  />
+                </View>
+                {
+                  order[item.id] > 0 && (
+                    <TextSemiBold>Total: {(order[item.id] * item.price).toFixed(2)}€</TextSemiBold>
+                  )
+                }
+              </View>
+            )
+          }
+        </ImageCard>
+      </View>
     )
   }
 
@@ -64,29 +206,16 @@ export default function RestaurantDetailScreen ({ navigation, route }) {
     )
   }
 
-  const fetchRestaurantDetail = async () => {
-    try {
-      const fetchedRestaurant = await getDetail(route.params.id)
-      setRestaurant(fetchedRestaurant)
-    } catch (error) {
-      showMessage({
-        message: `There was an error while retrieving restaurant details (id ${route.params.id}). ${error}`,
-        type: 'error',
-        style: GlobalStyles.flashStyle,
-        titleStyle: GlobalStyles.flashTextStyle
-      })
-    }
-  }
-
   return (
-      <FlatList
-          ListHeaderComponent={renderHeader}
-          ListEmptyComponent={renderEmptyProductsList}
-          style={styles.container}
-          data={restaurant.products}
-          renderItem={renderProduct}
-          keyExtractor={item => item.id.toString()}
-        />
+    <FlatList
+      ListHeaderComponent={renderHeader}
+      ListFooterComponent={renderFooter}
+      ListEmptyComponent={renderEmptyProductsList}
+      style={styles.container}
+      data={restaurant.products}
+      renderItem={renderProduct}
+      keyExtractor={item => item.id.toString()}
+    />
   )
 }
 
@@ -95,6 +224,24 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'left',
     margin: 50
+  },
+  prodPriceQuant: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 10
+  },
+  quantInput: {
+    borderWidth: 1,
+    borderRadius: 8,
+    marginTop: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    width: '50%'
+  },
+  footer: {
+    flex: 1,
+    padding: 20
   },
   container: {
     flex: 1

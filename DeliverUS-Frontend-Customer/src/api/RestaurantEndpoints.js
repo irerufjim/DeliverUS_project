@@ -12,7 +12,7 @@ function getRestaurantCategories () {
 }
 
 function getRestaurants () {
-  return get('/restaurants')
+  return get('restaurants')
 }
 
 export { getAll, getDetail, getRestaurantCategories, getRestaurants }
