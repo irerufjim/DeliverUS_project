@@ -11,4 +11,8 @@ function getRestaurantCategories () {
   return get('restaurantCategories')
 }
 
-export { getAll, getDetail, getRestaurantCategories }
+function getRestaurants () {
+  return get('/restaurants')
+}
+
+export { getAll, getDetail, getRestaurantCategories, getRestaurants }

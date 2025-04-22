@@ -4,7 +4,7 @@ import { StyleSheet, View, Pressable, FlatList } from 'react-native'
 import TextSemiBold from '../../components/TextSemibold'
 import TextRegular from '../../components/TextRegular'
 import * as GlobalStyles from '../../styles/GlobalStyles' // Imported globally to practise a different import style unlike that of RestaurantDetailScreen
-import { getAll, remove } from '../../api/RestaurantEndpoints'
+import { getAll, getRestaurants, remove } from '../../api/RestaurantEndpoints'
 import { showMessage } from 'react-native-flash-message'
 import { API_BASE_URL } from '@env'
 import { MaterialCommunityIcons } from '@expo/vector-icons'
@@ -27,7 +27,7 @@ export default function RestaurantsScreen ({ navigation, route }) {
 
   const fetchRestaurants = async () => {
     try {
-      const fetchedRestaurants = await getAll()
+      const fetchedRestaurants = await getRestaurants()
       setRestaurants(fetchedRestaurants)
     } catch (error) {
       showMessage({
@@ -89,9 +89,7 @@ export default function RestaurantsScreen ({ navigation, route }) {
       <View style={styles.FRHeader}>
         <TextSemiBold>FR1: Restaurants listing.</TextSemiBold>
         <TextRegular>List and enable customers to navigate to restaurant details so they can create and place a new order</TextRegular>
-        <TextSemiBold>FR7: Show top 3 products.</TextSemiBold>
-        <TextRegular>Customers will be able to query top 3 products from all restaurants. Top products are the most popular ones, in other words the best sellers.</TextRegular>
-      </View>
+       </View>
       <Pressable
         onPress={() => {
           navigation.navigate('RestaurantDetailScreen', { id: 1 }) // TODO: Change this to the actual restaurant id as they are rendered as a FlatList
@@ -109,6 +107,8 @@ export default function RestaurantsScreen ({ navigation, route }) {
       </Pressable>
     </View> */
     <>
+      <TextSemiBold>FR7: Show top 3 products.</TextSemiBold>
+      <TextRegular>Customers will be able to query top 3 products from all restaurants. Top products are the most popular ones, in other words the best sellers.</TextRegular>
       <FlatList
         // ListHeaderComponent={renderDetails}
         style={styles.container}
