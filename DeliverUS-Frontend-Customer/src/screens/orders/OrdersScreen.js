@@ -43,7 +43,7 @@ export default function OrdersScreen ({ navigation, route }) {
       imageUri = {item.restaurant.logo ? { uri: process.env.API_BASE_URL + '/' + item.restaurant.logo } : restaurantLogo}
       title={item.name}
       onPress={() => {
-        navigation.navigate('OrderDetailScreen', { id: item.id })
+        navigation.navigate('OrderDetailScreen', { id: item.id, dirty: true })
       }}
       >
 
