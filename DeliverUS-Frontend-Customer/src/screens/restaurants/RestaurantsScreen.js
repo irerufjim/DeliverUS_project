@@ -92,7 +92,7 @@ export default function RestaurantsScreen ({ navigation, route }) {
         imageUri={item.image ? { uri: API_BASE_URL + '/' + item.image } : restaurantLogo}
         title={item.name}
         onPress={() => {
-          navigation.navigate('RestaurantDetailScreen', { id: item.restaurantId })
+          navigation.navigate('RestaurantDetailScreen', { id: item.restaurantId, dirty: true })
         }}
       >
         <TextRegular numberOfLines={2}>{item.description}</TextRegular>
