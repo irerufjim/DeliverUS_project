@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import React, { useContext, useEffect, useState } from 'react'
+import React, { createRef, useContext, useEffect, useState } from 'react'
 import { StyleSheet, View, FlatList, ImageBackground, Image, Pressable, TextInput } from 'react-native'
 import { showMessage } from 'react-native-flash-message'
 import { getDetail } from '../../api/RestaurantEndpoints'
@@ -16,6 +16,9 @@ import { create } from '../../api/OrderEndpoints'
 export default function RestaurantPlaceOrderScreen ({ navigation, route }) {
   const [restaurant, setRestaurant] = useState({})
   const [backendErrors, setBackendErrors] = useState([])
+  const [address, setAddress] = useState(null)
+  const inputRef = createRef()
+  const [editingAddress, setEditingAddress] = useState(false)
   const { loggedInUser } = useContext(AuthorizationContext)
 
   useEffect(() => {
@@ -51,6 +54,17 @@ export default function RestaurantPlaceOrderScreen ({ navigation, route }) {
       return
     }
 
+    if (address === '' || address == null) {
+      showMessage({
+        message: 'Please enter a valid address.',
+        type: 'warning',
+        style: GlobalStyles.flashStyle,
+        titleStyle: GlobalStyles.flashTextStyle
+      })
+
+      return
+    }
+
     try {
       const createdOrder = await create({
         products: Object.entries(route.params.order).map(([id, quantity]) => {
@@ -61,7 +75,7 @@ export default function RestaurantPlaceOrderScreen ({ navigation, route }) {
         }),
         userId: loggedInUser.id,
         restaurantId: restaurant.id,
-        address: loggedInUser.address
+        address
       })
 
       showMessage({
@@ -71,8 +85,21 @@ export default function RestaurantPlaceOrderScreen ({ navigation, route }) {
         titleStyle: GlobalStyles.flashTextStyle
       })
 
-      // navigation.navigate('My Orders', { screen: 'OrderDetailScreen', id: createdOrder.id })
-      navigation.navigate('RestaurantsScreen')
+      // navigation.navigate('My Orders', { dirty: true })
+      // navigation.navigate('RestaurantsScreen')
+      navigation.reset({
+        index: 0,
+        routes: [
+          {
+            name: 'My Orders',
+            params: {
+              screen: 'OrdersScreen',
+              params: {
+                dirty: true
+              }
+            }
+          }]
+      })
     } catch (err) {
       setBackendErrors(err.errors)
       showMessage({
@@ -100,6 +127,60 @@ export default function RestaurantPlaceOrderScreen ({ navigation, route }) {
         >
           Confirm your order
         </TextSemiBold>
+        {
+          editingAddress
+            ? (
+            <TextInput
+              name='address'
+              placeholder='Edit Address'
+              style={styles.addrInput}
+              ref={inputRef}
+            />
+              )
+            : (
+            <TextRegular>
+              Address: {address == null ? loggedInUser?.address : address}
+            </TextRegular>
+              )
+        }
+        {
+          !editingAddress
+            ? (
+            <Pressable
+              onPress={() => setEditingAddress(true)}
+              style={({ pressed }) => [
+                {
+                  backgroundColor: pressed ? brandPrimaryTap : brandPrimary
+                },
+                styles.button
+              ]}>
+              <TextRegular
+                textStyle={styles.text}
+              >
+                Edit Address
+              </TextRegular>
+            </Pressable>
+              )
+            : (
+            <Pressable
+              onPress={() => {
+                setEditingAddress(false)
+                setAddress(inputRef.current.value)
+              }}
+              style={({ pressed }) => [
+                {
+                  backgroundColor: pressed ? brandPrimaryTap : brandPrimary
+                },
+                styles.button
+              ]}>
+              <TextRegular
+                textStyle={styles.text}
+              >
+                Save Address
+              </TextRegular>
+            </Pressable>
+              )
+        }
       </View>
     )
   }
@@ -204,6 +285,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'left',
     margin: 50
+  },
+  addrInput: {
+    borderWidth: 1,
+    borderRadius: 8,
+    marginTop: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    width: '50%'
   },
   prodPriceQuant: {
     flexDirection: 'row',
