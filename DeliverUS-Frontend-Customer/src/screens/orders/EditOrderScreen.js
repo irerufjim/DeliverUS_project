@@ -2,7 +2,7 @@
 import React, { createRef, useContext, useEffect, useState } from 'react'
 import { StyleSheet, View, FlatList, Pressable, TextInput } from 'react-native'
 import { showMessage } from 'react-native-flash-message'
-import { getDetail } from '../../api/RestaurantEndpoints'
+import { getDetail, update, create } from '../../api/OrderEndpoints'
 import ImageCard from '../../components/ImageCard'
 import TextRegular from '../../components/TextRegular'
 import TextSemiBold from '../../components/TextSemibold'
@@ -10,10 +10,9 @@ import { brandPrimary, brandPrimaryTap } from '../../styles/GlobalStyles' // Imp
 import { API_BASE_URL } from '@env'
 import * as GlobalStyles from '../../styles/GlobalStyles'
 import { AuthorizationContext } from '../../context/AuthorizationContext'
-import { update, create } from '../../api/OrderEndpoints'
 
 export default function EditOrderScreen ({ navigation, route }) {
-  const [restaurant, setRestaurant] = useState({})
+  const [order, setOrder] = useState({})
   const [backendErrors, setBackendErrors] = useState([])
   const [address, setAddress] = useState(null)
   const inputRef = createRef()
@@ -21,16 +20,16 @@ export default function EditOrderScreen ({ navigation, route }) {
   const { loggedInUser } = useContext(AuthorizationContext)
 
   useEffect(() => {
-    fetchRestaurantDetail()
+    fetchOrderDetail()
   }, [route])
 
-  const fetchRestaurantDetail = async () => {
+  const fetchOrderDetail = async () => {
     try {
-      const fetchedRestaurant = await getDetail(route.params.restaurantId)
-      setRestaurant(fetchedRestaurant)
+      const fetchedOrder = await getDetail(route.params.id)
+      setOrder(fetchedOrder)
     } catch (error) {
       showMessage({
-        message: `There was an error while retrieving restaurant details (id ${route.params.restaurantId}). ${error}`,
+        message: `There was an error while retrieving order details (id ${route.params.id}). ${error}`,
         type: 'error',
         style: GlobalStyles.flashStyle,
         titleStyle: GlobalStyles.flashTextStyle
@@ -68,15 +67,15 @@ export default function EditOrderScreen ({ navigation, route }) {
 
     try {
       const createdOrder = await update(route.params.id, {
-        products: Object.entries(route.params.order).map(([id, quantity]) => {
+        products: Object.entries(order.products).map(({ OrderProducts }) => {
           return {
-            productId: id,
-            quantity
+            productId: OrderProducts.ProductId,
+            quantity: OrderProducts.quantity
           }
         }),
         orderId: route.params.id,
         userId: loggedInUser.id,
-        restaurantId: restaurant.id,
+        restaurantId: order.restaurantId,
         address: finalAddress
       })
 
@@ -209,7 +208,7 @@ export default function EditOrderScreen ({ navigation, route }) {
             color: 'black'
           }}
         >
-          Total: {route.params.totalCost}€ {route.params.totalCost > 10 ? ' (Free delivery)' : ` (${route.params.totalCost - route.params.shippingCosts}€ + ${route.params.shippingCosts}€)`}
+          Total: {order.price}€ {order.price > 10 ? ' (Free delivery)' : ` (${order.price - order.shippingCosts}€ + ${order.shippingCosts}€)`}
         </TextSemiBold>
         <Pressable
           onPress={() => confirmOrder()}
@@ -224,7 +223,7 @@ export default function EditOrderScreen ({ navigation, route }) {
           </TextRegular>
         </Pressable>
         <Pressable
-          onPress={() => navigation.navigate('RestaurantDetailScreen', { id: restaurant.id })}
+          onPress={() => navigation.navigate('RestaurantDetailScreen', { id: order.restaurantId })}
           style={({ pressed }) => [
             {
               backgroundColor: pressed ? GlobalStyles.brandPrimaryTap : GlobalStyles.brandPrimary
@@ -240,7 +239,9 @@ export default function EditOrderScreen ({ navigation, route }) {
   }
 
   const renderProduct = ({ item, index }) => {
-    return route.params.order[item.id] > 0 && (
+    const { OrderProducts } = order.products.find(({ OrderProducts }) => OrderProducts.ProductId === item.id)
+
+    return (
       <View>
         <ImageCard
           imageUri={item.image ? { uri: API_BASE_URL + '/' + item.image } : undefined}
@@ -253,14 +254,8 @@ export default function EditOrderScreen ({ navigation, route }) {
               <View
                 style={styles.prodPriceQuant}
               >
-                {
-                  route.params.order[item.id] > 0 && (
-                    <>
-                      <TextSemiBold>Quantity: {route.params.order[item.id]}</TextSemiBold>
-                      <TextSemiBold>Total: {(route.params.order[item.id] * item.price).toFixed(2)}€</TextSemiBold>
-                    </>
-                  )
-                }
+                <TextSemiBold>Quantity: {OrderProducts.quantity}</TextSemiBold>
+                <TextSemiBold>Total: {(OrderProducts.quantity * OrderProducts.unityPrice).toFixed(2)}€</TextSemiBold>
               </View>
             )
           }
@@ -273,7 +268,7 @@ export default function EditOrderScreen ({ navigation, route }) {
     <FlatList
       ListHeaderComponent={renderHeader}
       ListFooterComponent={renderFooter}
-      data={restaurant.products}
+      data={order.products}
       renderItem={renderProduct}
       keyExtractor={item => item.id.toString()}
     />
