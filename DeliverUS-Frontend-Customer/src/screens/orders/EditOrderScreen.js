@@ -26,11 +26,11 @@ export default function EditOrderScreen ({ navigation, route }) {
 
   const fetchRestaurantDetail = async () => {
     try {
-      const fetchedRestaurant = await getDetail(route.params.id)
+      const fetchedRestaurant = await getDetail(route.params.restaurantId)
       setRestaurant(fetchedRestaurant)
     } catch (error) {
       showMessage({
-        message: `There was an error while retrieving restaurant details (id ${route.params.id}). ${error}`,
+        message: `There was an error while retrieving restaurant details (id ${route.params.restaurantId}). ${error}`,
         type: 'error',
         style: GlobalStyles.flashStyle,
         titleStyle: GlobalStyles.flashTextStyle

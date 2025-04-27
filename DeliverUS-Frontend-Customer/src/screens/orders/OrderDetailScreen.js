@@ -66,7 +66,7 @@ export default function OrderDetailScreen ({ navigation, route }) {
         <><TouchableOpacity style={styles.deleteButton} onPress={() => setConfirmingDelete(true)}>
             <TextRegular textStyle={styles.buttonText}>Delete Order</TextRegular>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.editButton} onPress={() => navigation.navigate('EditOrderScreen', { id: order.id })}>
+          <TouchableOpacity style={styles.editButton} onPress={() => navigation.navigate('EditOrderScreen', { id: order.id, restaurantId: order.restaurantId })}>
               <TextRegular textStyle={styles.buttonText}>Edit Order</TextRegular>
             </TouchableOpacity></>
         )}
