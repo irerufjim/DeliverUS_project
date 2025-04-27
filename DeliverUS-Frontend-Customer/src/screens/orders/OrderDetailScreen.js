@@ -63,9 +63,12 @@ export default function OrderDetailScreen ({ navigation, route }) {
         <TextRegular textStyle={styles.headerText}>Shipping costs: {order.shippingCosts}</TextRegular>
         <TextRegular textStyle={styles.headerText}>Status: {order.status}</TextRegular>
         {order.status === 'pending' && !confirmingDelete && (
-        <TouchableOpacity style={styles.deleteButton} onPress={() => setConfirmingDelete(true)}>
-          <TextRegular textStyle={styles.buttonText}>Delete Order</TextRegular>
-        </TouchableOpacity>
+        <><TouchableOpacity style={styles.deleteButton} onPress={() => setConfirmingDelete(true)}>
+            <TextRegular textStyle={styles.buttonText}>Delete Order</TextRegular>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.editButton} onPress={() => navigation.navigate('EditOrderScreen', { id: order.id })}>
+              <TextRegular textStyle={styles.buttonText}>Edit Order</TextRegular>
+            </TouchableOpacity></>
         )}
 
       {confirmingDelete && (
@@ -175,6 +178,12 @@ const styles = StyleSheet.create({
   },
   deleteButton: {
     backgroundColor: 'red',
+    padding: 10,
+    borderRadius: 8,
+    marginTop: 12
+  },
+  editButton: {
+    backgroundColor: 'blue',
     padding: 10,
     borderRadius: 8,
     marginTop: 12
