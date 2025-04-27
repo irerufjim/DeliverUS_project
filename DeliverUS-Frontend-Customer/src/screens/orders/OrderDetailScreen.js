@@ -1,16 +1,17 @@
 /* eslint-disable react/prop-types */
 import React, { useEffect, useState } from 'react'
-import { StyleSheet, View, Image, FlatList } from 'react-native'
+import { StyleSheet, View, Image, FlatList, TouchableOpacity } from 'react-native'
 import TextRegular from '../../components/TextRegular'
 import TextSemiBold from '../../components/TextSemibold'
 import ImageCard from '../../components/ImageCard'
 import { showMessage } from 'react-native-flash-message'
 import { brandSecondary, flashStyle, flashTextStyle } from '../../styles/GlobalStyles'
-import { getDetail } from '../../api/OrderEndpoints'
+import { getDetail, remove } from '../../api/OrderEndpoints'
 
 export default function OrderDetailScreen ({ navigation, route }) {
   const [order, setOrder] = useState({})
   const [restaurant, setRestaurant] = useState({})
+  const [confirmingDelete, setConfirmingDelete] = useState(false)
 
   useEffect(() => {
     async function fetchOrderDetail () {
@@ -30,6 +31,26 @@ export default function OrderDetailScreen ({ navigation, route }) {
     fetchOrderDetail()
   }, [route])
 
+  const handleDeleteOrder = async () => {
+    try {
+      await remove(order.id)
+      showMessage({
+        message: 'Order deleted successfully',
+        type: 'success',
+        style: flashStyle,
+        textStyle: flashTextStyle
+      })
+      navigation.reset({ index: 0, routes: [{ name: 'OrdersScreen' }] })
+    } catch (err) {
+      showMessage({
+        message: `There was an error while deleting your order: ${err}`,
+        type: 'error',
+        style: flashStyle,
+        textStyle: flashTextStyle
+      })
+    }
+  }
+
   const renderHeader = () => {
     return (
     <View style={styles.restaurantHeaderContainer}>
@@ -41,6 +62,25 @@ export default function OrderDetailScreen ({ navigation, route }) {
         <TextRegular textStyle={styles.headerText}>Address: {order.address}</TextRegular>
         <TextRegular textStyle={styles.headerText}>Shipping costs: {order.shippingCosts}</TextRegular>
         <TextRegular textStyle={styles.headerText}>Status: {order.status}</TextRegular>
+        {order.status === 'pending' && !confirmingDelete && (
+        <TouchableOpacity style={styles.deleteButton} onPress={() => setConfirmingDelete(true)}>
+          <TextRegular textStyle={styles.buttonText}>Delete Order</TextRegular>
+        </TouchableOpacity>
+        )}
+
+      {confirmingDelete && (
+        <View style={styles.confirmDeleteContainer}>
+          <TextRegular textStyle={styles.confirmDeleteText}>Are you sure you want to delete this order?</TextRegular>
+          <View style={styles.confirmDeleteButtons}>
+            <TouchableOpacity style={styles.confirmButton} onPress={handleDeleteOrder}>
+              <TextRegular textStyle={styles.buttonText}>Yes, Delete</TextRegular>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.cancelButton} onPress={() => setConfirmingDelete(false)}>
+              <TextRegular textStyle={styles.buttonText}>Cancel</TextRegular>
+            </TouchableOpacity>
+          </View>
+        </View>
+      )}
       </View>
     )
   }
@@ -86,11 +126,11 @@ const styles = StyleSheet.create({
     backgroundColor: brandSecondary
   },
   restaurantHeaderContainer: {
-    height: 250,
     padding: 10,
     backgroundColor: 'rgba(0,0,0,0.5)',
     flexDirection: 'column',
-    alignItems: 'center'
+    alignItems: 'center',
+    marginBottom: 10
   },
   imageBackground: {
     flex: 1,
@@ -132,5 +172,29 @@ const styles = StyleSheet.create({
   headerText: {
     color: 'white',
     textAlign: 'center'
+  },
+  deleteButton: {
+    backgroundColor: 'red',
+    padding: 10,
+    borderRadius: 8,
+    marginTop: 12
+  },
+  buttonText: { color: 'white', textAlign: 'center', fontWeight: 'bold' },
+  confirmDeleteContainer: { marginTop: 10, alignItems: 'center' },
+  confirmDeleteText: { color: 'white', marginBottom: 10, textAlign: 'center' },
+  confirmDeleteButtons: { flexDirection: 'row', justifyContent: 'space-around', width: '100%' },
+  confirmButton: {
+    backgroundColor: 'red',
+    padding: 10,
+    borderRadius: 8,
+    width: '40%',
+    alignItems: 'center'
+  },
+  cancelButton: {
+    backgroundColor: 'gray',
+    padding: 10,
+    borderRadius: 8,
+    width: '40%',
+    alignItems: 'center'
   }
 })

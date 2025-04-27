@@ -1,13 +1,12 @@
 /* eslint-disable react/prop-types */
 import React, { createRef, useContext, useEffect, useState } from 'react'
-import { StyleSheet, View, FlatList, ImageBackground, Image, Pressable, TextInput } from 'react-native'
+import { StyleSheet, View, FlatList, Pressable, TextInput } from 'react-native'
 import { showMessage } from 'react-native-flash-message'
 import { getDetail } from '../../api/RestaurantEndpoints'
 import ImageCard from '../../components/ImageCard'
 import TextRegular from '../../components/TextRegular'
 import TextSemiBold from '../../components/TextSemibold'
-import { brandPrimary, brandPrimaryTap, brandSecondary, flashStyle, flashTextStyle } from '../../styles/GlobalStyles' // Importing classes as members to practise this importing style
-import defaultProductImage from '../../../assets/product.jpeg'
+import { brandPrimary, brandPrimaryTap } from '../../styles/GlobalStyles' // Importing classes as members to practise this importing style
 import { API_BASE_URL } from '@env'
 import * as GlobalStyles from '../../styles/GlobalStyles'
 import { AuthorizationContext } from '../../context/AuthorizationContext'
@@ -54,7 +53,9 @@ export default function RestaurantPlaceOrderScreen ({ navigation, route }) {
       return
     }
 
-    if (address === '' || address == null) {
+    const finalAddress = address || loggedInUser.address
+
+    if (finalAddress === '' || finalAddress == null) {
       showMessage({
         message: 'Please enter a valid address.',
         type: 'warning',
@@ -75,7 +76,7 @@ export default function RestaurantPlaceOrderScreen ({ navigation, route }) {
         }),
         userId: loggedInUser.id,
         restaurantId: restaurant.id,
-        address
+        address: finalAddress
       })
 
       showMessage({
