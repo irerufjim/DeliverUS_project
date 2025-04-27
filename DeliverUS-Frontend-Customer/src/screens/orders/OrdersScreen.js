@@ -37,7 +37,9 @@ export default function OrdersScreen ({ navigation, route }) {
     fetchOrders()
   }, [loggedInUser])
 
-  const renderOrder = ({ item }) => {
+  const renderOrder = ({ item, index }) => {
+    const orderNumber = orders.length - index
+
     return (
       <ImageCard
       imageUri = {item.restaurant.logo ? { uri: process.env.API_BASE_URL + '/' + item.restaurant.logo } : restaurantLogo}
@@ -48,7 +50,7 @@ export default function OrdersScreen ({ navigation, route }) {
       >
 
       <TextSemiBold textStyle={{ fontSize: 14, color: 'black' }}>
-        Order {item.id}</TextSemiBold>
+        Order {orderNumber}</TextSemiBold>
 
       <TextSemiBold textStyle={{ color: GlobalStyles.brandPrimaryTap }}>
         {item.restaurant.name}</TextSemiBold>
