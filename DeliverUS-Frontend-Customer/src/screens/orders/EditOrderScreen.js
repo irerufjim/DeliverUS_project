@@ -2,7 +2,7 @@
 import React, { createRef, useContext, useEffect, useState } from 'react'
 import { StyleSheet, View, FlatList, Pressable, TextInput } from 'react-native'
 import { showMessage } from 'react-native-flash-message'
-import { getDetail, update, create } from '../../api/OrderEndpoints'
+import { getDetail, update } from '../../api/OrderEndpoints'
 import ImageCard from '../../components/ImageCard'
 import TextRegular from '../../components/TextRegular'
 import TextSemiBold from '../../components/TextSemibold'
@@ -67,10 +67,10 @@ export default function EditOrderScreen ({ navigation, route }) {
 
     try {
       const createdOrder = await update(route.params.id, {
-        products: Object.entries(order.products).map(({ OrderProducts }) => {
+        products: order.products.map((product) => {
           return {
-            productId: OrderProducts.ProductId,
-            quantity: OrderProducts.quantity
+            productId: product.OrderProducts.ProductId,
+            quantity: product.OrderProducts.quantity
           }
         }),
         orderId: route.params.id,
@@ -80,7 +80,7 @@ export default function EditOrderScreen ({ navigation, route }) {
       })
 
       showMessage({
-        message: `Order ${createdOrder.id} created successfully!`,
+        message: `Order ${createdOrder.id} updated successfully!`,
         type: 'success',
         style: GlobalStyles.flashStyle,
         titleStyle: GlobalStyles.flashTextStyle
@@ -238,8 +238,29 @@ export default function EditOrderScreen ({ navigation, route }) {
     )
   }
 
-  const renderProduct = ({ item, index }) => {
+  const renderProduct = ({ item }) => {
     const { OrderProducts } = order.products.find(({ OrderProducts }) => OrderProducts.ProductId === item.id)
+
+    const handleQuantityChange = (text) => {
+      const newProducts = order.products.map((product) => {
+        if (product.OrderProducts.ProductId === item.id) {
+          return {
+            ...product,
+            OrderProducts: {
+              ...product.OrderProducts,
+              quantity: parseInt(text) || 0
+            }
+          }
+        }
+        return product
+      })
+      setOrder({ ...order, products: newProducts })
+    }
+
+    const handleRemoveProduct = () => {
+      const newProducts = order.products.filter((product) => product.OrderProducts.ProductId !== item.id)
+      setOrder({ ...order, products: newProducts })
+    }
 
     return (
       <View>
@@ -249,16 +270,26 @@ export default function EditOrderScreen ({ navigation, route }) {
         >
           <TextRegular numberOfLines={2}>{item.description}</TextRegular>
           <TextSemiBold textStyle={styles.price}>{item.price.toFixed(2)}€</TextSemiBold>
-          {
-            item.availability && (
-              <View
-                style={styles.prodPriceQuant}
-              >
-                <TextSemiBold>Quantity: {OrderProducts.quantity}</TextSemiBold>
-                <TextSemiBold>Total: {(OrderProducts.quantity * OrderProducts.unityPrice).toFixed(2)}€</TextSemiBold>
-              </View>
-            )
-          }
+          <View style={styles.prodPriceQuant}>
+            <TextSemiBold>Quantity:</TextSemiBold>
+            <TextInput
+              style={styles.quantityInput}
+              keyboardType="numeric"
+              value={OrderProducts.quantity.toString()}
+              onChangeText={handleQuantityChange}
+            />
+          </View>
+          <Pressable
+            onPress={handleRemoveProduct}
+            style={({ pressed }) => [
+              {
+                backgroundColor: pressed ? 'darkred' : 'red'
+              },
+              styles.actionButton
+            ]}
+          >
+            <TextRegular textStyle={styles.text}>Remove</TextRegular>
+          </Pressable>
         </ImageCard>
       </View>
     )
