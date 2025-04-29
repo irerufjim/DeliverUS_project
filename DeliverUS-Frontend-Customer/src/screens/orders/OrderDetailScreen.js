@@ -56,8 +56,10 @@ export default function OrderDetailScreen ({ navigation, route }) {
     <View style={styles.restaurantHeaderContainer}>
         <Image style={styles.image} source={restaurant.logo ? { uri: process.env.API_BASE_URL + '/' + restaurant.logo, cache: 'force-cache' } : undefined} />
         <TextSemiBold textStyle={styles.textTitle}> Order {order.id}</TextSemiBold>
-        <TextRegular textStyle={styles.headerText}> Created at: {order.createdAt}</TextRegular>
-        {order.startedAt && <TextRegular textStyle={styles.headerText}> Started at: {order.startedAt}</TextRegular>}
+        <TextRegular textStyle={styles.headerText}> Created at: {new Date(order.createdAt).toLocaleString()}</TextRegular>
+        {order.startedAt && <TextRegular textStyle={styles.headerText}> Started at: {new Date(order.startedAt).toLocaleString()}</TextRegular>}
+        {order.sentAt && <TextRegular textStyle={styles.headerText}> Sent at: {new Date(order.sentAt).toLocaleString()}</TextRegular>}
+        {order.deliveredAt && <TextRegular textStyle={styles.headerText}> Delivered at: {new Date(order.deliveredAt).toLocaleString()}</TextRegular>}
         <TextRegular textStyle={styles.headerText}> Total Price: {order.price}€</TextRegular>
         <TextRegular textStyle={styles.headerText}>Address: {order.address}</TextRegular>
         <TextRegular textStyle={styles.headerText}>Shipping costs: {order.shippingCosts}</TextRegular>
