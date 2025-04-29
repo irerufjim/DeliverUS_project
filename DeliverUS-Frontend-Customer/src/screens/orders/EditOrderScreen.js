@@ -75,7 +75,6 @@ export default function EditOrderScreen ({ navigation, route }) {
         }),
         orderId: route.params.id,
         userId: loggedInUser.id,
-        restaurantId: order.restaurantId,
         address: finalAddress
       })
 
@@ -132,7 +131,7 @@ export default function EditOrderScreen ({ navigation, route }) {
             <TextInput
               name='address'
               placeholder='Edit Address'
-              style={styles.addrInput}
+              style={styles.input}
               ref={inputRef}
             />
               )
@@ -254,10 +253,30 @@ export default function EditOrderScreen ({ navigation, route }) {
         }
         return product
       })
-      setOrder({ ...order, products: newProducts })
+
+      const price = newProducts.reduce((acc, product) => {
+        return acc + product.OrderProducts.quantity * product.OrderProducts.unityPrice
+      }, 0)
+
+      setOrder((prevOrder) => ({
+        ...prevOrder,
+        products: newProducts,
+        price: price > 10 ? price : price + order.shippingCosts,
+        shippingCosts: price > 10 ? 0 : order.shippingCosts
+      }))
     }
 
     const handleRemoveProduct = () => {
+      if (order.products.length === 1) {
+        showMessage({
+          message: 'You cannot remove the last product from the order. Please delete the order if you want to cancel it.',
+          type: 'warning',
+          style: GlobalStyles.flashStyle,
+          titleStyle: GlobalStyles.flashTextStyle
+        })
+        return
+      }
+
       const newProducts = order.products.filter((product) => product.OrderProducts.ProductId !== item.id)
       setOrder({ ...order, products: newProducts })
     }
@@ -273,7 +292,7 @@ export default function EditOrderScreen ({ navigation, route }) {
           <View style={styles.prodPriceQuant}>
             <TextSemiBold>Quantity:</TextSemiBold>
             <TextInput
-              style={styles.quantityInput}
+              style={styles.input}
               keyboardType="numeric"
               value={OrderProducts.quantity.toString()}
               onChangeText={handleQuantityChange}
@@ -312,7 +331,7 @@ const styles = StyleSheet.create({
     alignItems: 'left',
     margin: 50
   },
-  addrInput: {
+  input: {
     borderWidth: 1,
     borderRadius: 8,
     marginTop: 5,
