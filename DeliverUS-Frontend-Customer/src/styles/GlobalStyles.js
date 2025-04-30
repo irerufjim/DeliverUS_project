@@ -8,9 +8,9 @@ const brandSuccessDisabled = `${brandSuccess}a8`
 const brandSuccessTap = '#95be05' // verde US
 const brandBackground = 'rgb(242, 242, 242)' // gris claro
 const brandBlue = '#648a9f'
-const brandBlueTap = '#648a9f'
+const brandBlueTap = '#597d90'
 const brandGreen = '#059f94'
-const brandGreenTap = '#059f94'
+const brandGreenTap = '#04867d'
 const flashStyle = { paddingTop: 50, fontSize: 20 }
 const flashTextStyle = { fontSize: 18 }
 

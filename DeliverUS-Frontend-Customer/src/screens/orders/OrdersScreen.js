@@ -55,8 +55,8 @@ export default function OrdersScreen ({ navigation, route }) {
       <TextSemiBold textStyle={{ color: GlobalStyles.brandPrimaryTap }}>
         {item.restaurant.name}</TextSemiBold>
 
-      <TextRegular>Status: <TextRegular textStyle={{ color: GlobalStyles.brandGreen }}>
-          {item.status}</TextRegular>
+      <TextRegular>Status: <TextSemiBold textStyle={{ color: GlobalStyles.brandGreenTap }}>
+          {item.status}</TextSemiBold>
       </TextRegular>
 
       {item.sentAt && !item.deliveredAt &&

@@ -1,18 +1,15 @@
 /* eslint-disable react/prop-types */
-import React, { useEffect, useState, useContext } from 'react'
-import { StyleSheet, View, Pressable, FlatList } from 'react-native'
+import React, { useEffect, useState } from 'react'
+import { StyleSheet, FlatList } from 'react-native'
 import TextSemiBold from '../../components/TextSemibold'
 import TextRegular from '../../components/TextRegular'
 import * as GlobalStyles from '../../styles/GlobalStyles' // Imported globally to practise a different import style unlike that of RestaurantDetailScreen
-import { getAll, getRestaurants, remove } from '../../api/RestaurantEndpoints'
-import { getPopularProducts, getProducts } from '../../api/ProductEndpoints'
+import { getRestaurants } from '../../api/RestaurantEndpoints'
+import { getPopularProducts } from '../../api/ProductEndpoints'
 import { showMessage } from 'react-native-flash-message'
 import { API_BASE_URL } from '@env'
-import { MaterialCommunityIcons } from '@expo/vector-icons'
 import ImageCard from '../../components/ImageCard'
-import { AuthorizationContext } from '../../context/AuthorizationContext'
 import restaurantLogo from '../../../assets/restaurantLogo.jpeg'
-import DeleteModal from '../../components/DeleteModal'
 
 export default function RestaurantsScreen ({ navigation, route }) {
   // TODO: Create a state for storing the restaurantss

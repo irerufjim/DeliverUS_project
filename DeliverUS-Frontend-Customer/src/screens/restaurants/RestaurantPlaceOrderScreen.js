@@ -216,7 +216,7 @@ export default function RestaurantPlaceOrderScreen ({ navigation, route }) {
           onPress={() => confirmOrder()}
           style={({ pressed }) => [
             {
-              backgroundColor: pressed ? GlobalStyles.brandBlueTap : GlobalStyles.brandGreen
+              backgroundColor: pressed ? GlobalStyles.brandBlueTap : GlobalStyles.brandBlue
             },
             styles.actionButton
           ]}>

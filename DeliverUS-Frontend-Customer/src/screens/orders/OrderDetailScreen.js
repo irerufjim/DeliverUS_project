@@ -7,6 +7,7 @@ import ImageCard from '../../components/ImageCard'
 import { showMessage } from 'react-native-flash-message'
 import { brandSecondary, flashStyle, flashTextStyle } from '../../styles/GlobalStyles'
 import { getDetail, remove } from '../../api/OrderEndpoints'
+import DeleteModal from '../../components/DeleteModal'
 
 export default function OrderDetailScreen ({ navigation, route }) {
   const [order, setOrder] = useState({})
@@ -67,20 +68,6 @@ export default function OrderDetailScreen ({ navigation, route }) {
           <TextRegular textStyle={styles.buttonText}>Delete Order</TextRegular>
         </TouchableOpacity>
         )}
-
-      {confirmingDelete && (
-        <View style={styles.confirmDeleteContainer}>
-          <TextRegular textStyle={styles.confirmDeleteText}>Are you sure you want to delete this order?</TextRegular>
-          <View style={styles.confirmDeleteButtons}>
-            <TouchableOpacity style={styles.confirmButton} onPress={handleDeleteOrder}>
-              <TextRegular textStyle={styles.buttonText}>Yes, Delete</TextRegular>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.cancelButton} onPress={() => setConfirmingDelete(false)}>
-              <TextRegular textStyle={styles.buttonText}>Cancel</TextRegular>
-            </TouchableOpacity>
-          </View>
-        </View>
-      )}
       </View>
     )
   }
@@ -105,6 +92,7 @@ export default function OrderDetailScreen ({ navigation, route }) {
   }
 
   return (
+    <>
     <FlatList
       ListHeaderComponent={renderHeader}
       ListEmptyComponent={renderEmptyProductList}
@@ -113,6 +101,14 @@ export default function OrderDetailScreen ({ navigation, route }) {
       renderItem={renderProduct}
       keyExtractor={item => item.id.toString()}
       />
+      <DeleteModal
+      isVisible={confirmingDelete !== false}
+      onCancel={() => setConfirmingDelete(false)}
+      onConfirm={() => handleDeleteOrder(confirmingDelete)}>
+      <TextRegular> Are you sure you want to delete this order? </TextRegular>
+    </DeleteModal>
+      </>
+
   )
 }
 
@@ -174,7 +170,7 @@ const styles = StyleSheet.create({
     textAlign: 'center'
   },
   deleteButton: {
-    backgroundColor: 'red',
+    backgroundColor: 'rgba(190,15,46,255)',
     padding: 10,
     borderRadius: 8,
     marginTop: 12
