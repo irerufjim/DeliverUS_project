@@ -57,16 +57,21 @@ export default function OrderDetailScreen ({ navigation, route }) {
     <View style={styles.restaurantHeaderContainer}>
         <Image style={styles.image} source={restaurant.logo ? { uri: process.env.API_BASE_URL + '/' + restaurant.logo, cache: 'force-cache' } : undefined} />
         <TextSemiBold textStyle={styles.textTitle}> Order {order.id}</TextSemiBold>
-        <TextRegular textStyle={styles.headerText}> Created at: {order.createdAt}</TextRegular>
-        {order.startedAt && <TextRegular textStyle={styles.headerText}> Started at: {order.startedAt}</TextRegular>}
+        <TextRegular textStyle={styles.headerText}> Created at: {new Date(order.createdAt).toLocaleString()}</TextRegular>
+        {order.startedAt && <TextRegular textStyle={styles.headerText}> Started at: {new Date(order.startedAt).toLocaleString()}</TextRegular>}
+        {order.sentAt && <TextRegular textStyle={styles.headerText}> Sent at: {new Date(order.sentAt).toLocaleString()}</TextRegular>}
+        {order.deliveredAt && <TextRegular textStyle={styles.headerText}> Delivered at: {new Date(order.deliveredAt).toLocaleString()}</TextRegular>}
         <TextRegular textStyle={styles.headerText}> Total Price: {order.price}€</TextRegular>
         <TextRegular textStyle={styles.headerText}>Address: {order.address}</TextRegular>
         <TextRegular textStyle={styles.headerText}>Shipping costs: {order.shippingCosts}</TextRegular>
         <TextRegular textStyle={styles.headerText}>Status: {order.status}</TextRegular>
         {order.status === 'pending' && !confirmingDelete && (
-        <TouchableOpacity style={styles.deleteButton} onPress={() => setConfirmingDelete(true)}>
-          <TextRegular textStyle={styles.buttonText}>Delete Order</TextRegular>
-        </TouchableOpacity>
+        <><TouchableOpacity style={styles.deleteButton} onPress={() => setConfirmingDelete(true)}>
+            <TextRegular textStyle={styles.buttonText}>Delete Order</TextRegular>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.editButton} onPress={() => navigation.navigate('EditOrderScreen', { id: order.id, restaurantId: order.restaurantId })}>
+              <TextRegular textStyle={styles.buttonText}>Edit Order</TextRegular>
+            </TouchableOpacity></>
         )}
       </View>
     )
@@ -171,6 +176,12 @@ const styles = StyleSheet.create({
   },
   deleteButton: {
     backgroundColor: 'rgba(190,15,46,255)',
+    padding: 10,
+    borderRadius: 8,
+    marginTop: 12
+  },
+  editButton: {
+    backgroundColor: 'blue',
     padding: 10,
     borderRadius: 8,
     marginTop: 12

@@ -1,6 +1,6 @@
 /* eslint-disable react/prop-types */
-import React, { useEffect, useState } from 'react'
-import { StyleSheet, FlatList } from 'react-native'
+import React, { useEffect, useState, useContext } from 'react'
+import { StyleSheet, View, Pressable, FlatList } from 'react-native'
 import TextSemiBold from '../../components/TextSemibold'
 import TextRegular from '../../components/TextRegular'
 import * as GlobalStyles from '../../styles/GlobalStyles' // Imported globally to practise a different import style unlike that of RestaurantDetailScreen
@@ -55,33 +55,6 @@ export default function RestaurantsScreen ({ navigation, route }) {
       })
     }
   }
-  /*
-  const renderHeader = () => {
-    return (
-        <>
-        {restaurants.length > 0 &&
-        <Pressable
-          onPress={() => navigation.navigate('RestaurantDetailScreen')
-          }
-          style={({ pressed }) => [
-            {
-              backgroundColor: pressed
-                ? GlobalStyles.brandGreenTap
-                : GlobalStyles.brandGreen
-            },
-            styles.button
-          ]}>
-          <View style={[{ flex: 1, flexDirection: 'row', justifyContent: 'center' }]}>
-            <MaterialCommunityIcons name='plus-circle' color={'white'} size={20}/>
-            <TextRegular textStyle={styles.text}>
-              Create restaurant
-            </TextRegular>
-          </View>
-        </Pressable>
-      }
-      </>
-    )
-  } */
 
   const renderTopProducts = ({ item }) => {
     return (
@@ -100,12 +73,17 @@ export default function RestaurantsScreen ({ navigation, route }) {
 
   const renderHeaderTopProducts = () => {
     return (
-      <FlatList
-        horizontal= {true}
-        data = {topThreeProducts}
-        style = {styles.container}
-        renderItem = {renderTopProducts}
-      />
+      <View>
+        <TextSemiBold textStyle={{ textAlign: 'center', fontSize: 16, marginVertical: 10 }}>
+          These are the 3 most popular products:
+        </TextSemiBold>
+        <FlatList
+          horizontal={true}
+          data={topThreeProducts}
+          style={styles.container}
+          renderItem={renderTopProducts}
+        />
+      </View>
     )
   }
 
@@ -128,28 +106,6 @@ export default function RestaurantsScreen ({ navigation, route }) {
   }
 
   return (
-    /*
-    <View style={styles.container}>
-      <View style={styles.FRHeader}>
-        <TextSemiBold>FR1: Restaurants listing.</TextSemiBold>
-        <TextRegular>List and enable customers to navigate to restaurant details so they can create and place a new order</TextRegular>
-       </View>
-      <Pressable
-        onPress={() => {
-          navigation.navigate('RestaurantDetailScreen', { id: 1 }) // TODO: Change this to the actual restaurant id as they are rendered as a FlatList
-        }}
-        style={({ pressed }) => [
-          {
-            backgroundColor: pressed
-              ? GlobalStyles.brandPrimaryTap
-              : GlobalStyles.brandPrimary
-          },
-          styles.button
-        ]}
-      >
-        <TextRegular textStyle={styles.text}>Go to Restaurant Detail Screen</TextRegular>
-      </Pressable>
-    </View> */
     <>
       <FlatList
         ListHeaderComponent={renderHeaderTopProducts}
@@ -168,17 +124,7 @@ export default function RestaurantsScreen ({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
-  /*  FRHeader: { // TODO: remove this style and the related <View>. Only for clarification purposes
-    justifyContent: 'center',
-    alignItems: 'left',
-    margin: 50
-  },
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    margin: 50
-  }, */
+
   container: {
     flex: 1,
     margin: 50,
