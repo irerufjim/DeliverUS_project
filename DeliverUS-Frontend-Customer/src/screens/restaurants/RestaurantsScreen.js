@@ -1,6 +1,6 @@
 /* eslint-disable react/prop-types */
-import React, { useEffect, useState, useContext } from 'react'
-import { StyleSheet, View, Pressable, FlatList } from 'react-native'
+import React, { useEffect, useState } from 'react'
+import { StyleSheet, View, FlatList } from 'react-native'
 import TextSemiBold from '../../components/TextSemibold'
 import TextRegular from '../../components/TextRegular'
 import * as GlobalStyles from '../../styles/GlobalStyles' // Imported globally to practise a different import style unlike that of RestaurantDetailScreen

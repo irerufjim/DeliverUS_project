@@ -10,6 +10,7 @@ import { brandPrimary, brandPrimaryTap } from '../../styles/GlobalStyles' // Imp
 import { API_BASE_URL } from '@env'
 import * as GlobalStyles from '../../styles/GlobalStyles'
 import { AuthorizationContext } from '../../context/AuthorizationContext'
+import DeleteModal from '../../components/DeleteModal'
 
 export default function EditOrderScreen ({ navigation, route }) {
   const [order, setOrder] = useState({})
@@ -18,6 +19,7 @@ export default function EditOrderScreen ({ navigation, route }) {
   const inputRef = createRef()
   const [editingAddress, setEditingAddress] = useState(false)
   const { loggedInUser } = useContext(AuthorizationContext)
+  const [confirmingDeleteProduct, setConfirmingDeleteProduct] = useState(null)
 
   useEffect(() => {
     fetchOrderDetail()
@@ -107,6 +109,27 @@ export default function EditOrderScreen ({ navigation, route }) {
         titleStyle: GlobalStyles.flashTextStyle
       })
     }
+  }
+
+  const handleRemoveProduct = (product) => {
+    if (order.products.length === 1) {
+      showMessage({
+        message: 'You cannot remove the last product from the order. Please delete the order if you want to cancel it.',
+        type: 'warning',
+        style: GlobalStyles.flashStyle,
+        titleStyle: GlobalStyles.flashTextStyle
+      })
+      return
+    }
+    setConfirmingDeleteProduct(product)
+  }
+
+  const confirmRemoveProduct = () => {
+    const newProducts = order.products.filter(
+      (product) => product.OrderProducts.ProductId !== confirmingDeleteProduct.OrderProducts.ProductId
+    )
+    setOrder({ ...order, products: newProducts })
+    setConfirmingDeleteProduct(null) // Cierra el modal
   }
 
   const renderHeader = () => {
@@ -213,7 +236,7 @@ export default function EditOrderScreen ({ navigation, route }) {
           onPress={() => confirmOrder()}
           style={({ pressed }) => [
             {
-              backgroundColor: pressed ? GlobalStyles.brandBlueTap : GlobalStyles.brandGreen
+              backgroundColor: pressed ? GlobalStyles.brandBlueTap : GlobalStyles.brandBlue
             },
             styles.actionButton
           ]}>
@@ -222,7 +245,7 @@ export default function EditOrderScreen ({ navigation, route }) {
           </TextRegular>
         </Pressable>
         <Pressable
-          onPress={() => navigation.navigate('RestaurantDetailScreen', { id: order.restaurantId })}
+          onPress={() => navigation.navigate('OrderDetailScreen', { id: order.id })}
           style={({ pressed }) => [
             {
               backgroundColor: pressed ? GlobalStyles.brandPrimaryTap : GlobalStyles.brandPrimary
@@ -238,7 +261,9 @@ export default function EditOrderScreen ({ navigation, route }) {
   }
 
   const renderProduct = ({ item }) => {
-    const { OrderProducts } = order.products.find(({ OrderProducts }) => OrderProducts.ProductId === item.id)
+    const { OrderProducts } = order.products.find(
+      ({ OrderProducts }) => OrderProducts.ProductId === item.id
+    )
 
     const handleQuantityChange = (text) => {
       const newProducts = order.products.map((product) => {
@@ -266,21 +291,6 @@ export default function EditOrderScreen ({ navigation, route }) {
       }))
     }
 
-    const handleRemoveProduct = () => {
-      if (order.products.length === 1) {
-        showMessage({
-          message: 'You cannot remove the last product from the order. Please delete the order if you want to cancel it.',
-          type: 'warning',
-          style: GlobalStyles.flashStyle,
-          titleStyle: GlobalStyles.flashTextStyle
-        })
-        return
-      }
-
-      const newProducts = order.products.filter((product) => product.OrderProducts.ProductId !== item.id)
-      setOrder({ ...order, products: newProducts })
-    }
-
     return (
       <View>
         <ImageCard
@@ -299,7 +309,7 @@ export default function EditOrderScreen ({ navigation, route }) {
             />
           </View>
           <Pressable
-            onPress={handleRemoveProduct}
+            onPress={() => handleRemoveProduct(item)}
             style={({ pressed }) => [
               {
                 backgroundColor: pressed ? 'darkred' : 'red'
@@ -315,6 +325,7 @@ export default function EditOrderScreen ({ navigation, route }) {
   }
 
   return (
+    <>
     <FlatList
       ListHeaderComponent={renderHeader}
       ListFooterComponent={renderFooter}
@@ -322,6 +333,16 @@ export default function EditOrderScreen ({ navigation, route }) {
       renderItem={renderProduct}
       keyExtractor={item => item.id.toString()}
     />
+    <DeleteModal
+      isVisible={confirmingDeleteProduct !== null}
+      onCancel={() => setConfirmingDeleteProduct(null)}
+      onConfirm={confirmRemoveProduct}
+    >
+      <TextRegular>
+        Are you sure you want to remove the product from the order?
+      </TextRegular>
+    </DeleteModal>
+    </>
   )
 }
 

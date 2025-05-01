@@ -67,10 +67,10 @@ export default function OrderDetailScreen ({ navigation, route }) {
         <TextRegular textStyle={styles.headerText}>Status: {order.status}</TextRegular>
         {order.status === 'pending' && !confirmingDelete && (
         <><TouchableOpacity style={styles.deleteButton} onPress={() => setConfirmingDelete(true)}>
-            <TextRegular textStyle={styles.buttonText}>Delete Order</TextRegular>
+            <TextSemiBold textStyle={styles.buttonText}>Delete Order</TextSemiBold>
           </TouchableOpacity>
           <TouchableOpacity style={styles.editButton} onPress={() => navigation.navigate('EditOrderScreen', { id: order.id, restaurantId: order.restaurantId })}>
-              <TextRegular textStyle={styles.buttonText}>Edit Order</TextRegular>
+              <TextSemiBold textStyle={styles.buttonText}>Edit Order</TextSemiBold>
             </TouchableOpacity></>
         )}
       </View>
@@ -181,27 +181,9 @@ const styles = StyleSheet.create({
     marginTop: 12
   },
   editButton: {
-    backgroundColor: 'blue',
+    backgroundColor: 'rgb(100, 138, 159)',
     padding: 10,
     borderRadius: 8,
     marginTop: 12
-  },
-  buttonText: { color: 'white', textAlign: 'center', fontWeight: 'bold' },
-  confirmDeleteContainer: { marginTop: 10, alignItems: 'center' },
-  confirmDeleteText: { color: 'white', marginBottom: 10, textAlign: 'center' },
-  confirmDeleteButtons: { flexDirection: 'row', justifyContent: 'space-around', width: '100%' },
-  confirmButton: {
-    backgroundColor: 'red',
-    padding: 10,
-    borderRadius: 8,
-    width: '40%',
-    alignItems: 'center'
-  },
-  cancelButton: {
-    backgroundColor: 'gray',
-    padding: 10,
-    borderRadius: 8,
-    width: '40%',
-    alignItems: 'center'
   }
 })
