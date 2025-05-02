@@ -6,7 +6,7 @@ import { getDetail, update } from '../../api/OrderEndpoints'
 import ImageCard from '../../components/ImageCard'
 import TextRegular from '../../components/TextRegular'
 import TextSemiBold from '../../components/TextSemibold'
-import { brandPrimary, brandPrimaryTap } from '../../styles/GlobalStyles' // Importing classes as members to practise this importing style
+import { brandPrimary, brandPrimaryTap, brandPrimaryDisabled } from '../../styles/GlobalStyles' // Importing classes as members to practise this importing style
 import { API_BASE_URL } from '@env'
 import * as GlobalStyles from '../../styles/GlobalStyles'
 import { AuthorizationContext } from '../../context/AuthorizationContext'
@@ -312,7 +312,7 @@ export default function EditOrderScreen ({ navigation, route }) {
             onPress={() => handleRemoveProduct(item)}
             style={({ pressed }) => [
               {
-                backgroundColor: pressed ? 'darkred' : 'red'
+                backgroundColor: pressed ? brandPrimaryDisabled : brandPrimaryTap
               },
               styles.actionButton
             ]}
@@ -347,11 +347,6 @@ export default function EditOrderScreen ({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
-  FRHeader: { // TODO: remove this style and the related <View>. Only for clarification purposes
-    justifyContent: 'center',
-    alignItems: 'left',
-    margin: 50
-  },
   input: {
     borderWidth: 1,
     borderRadius: 8,

@@ -5,7 +5,7 @@ import TextRegular from '../../components/TextRegular'
 import TextSemiBold from '../../components/TextSemibold'
 import ImageCard from '../../components/ImageCard'
 import { showMessage } from 'react-native-flash-message'
-import { brandSecondary, flashStyle, flashTextStyle } from '../../styles/GlobalStyles'
+import { brandBlue, brandPrimary, brandSecondary, flashStyle, flashTextStyle } from '../../styles/GlobalStyles'
 import { getDetail, remove } from '../../api/OrderEndpoints'
 import DeleteModal from '../../components/DeleteModal'
 
@@ -175,15 +175,18 @@ const styles = StyleSheet.create({
     textAlign: 'center'
   },
   deleteButton: {
-    backgroundColor: 'rgba(190,15,46,255)',
+    backgroundColor: brandPrimary,
     padding: 10,
     borderRadius: 8,
     marginTop: 12
   },
   editButton: {
-    backgroundColor: 'rgb(100, 138, 159)',
+    backgroundColor: brandBlue,
     padding: 10,
     borderRadius: 8,
     marginTop: 12
+  },
+  buttonText: {
+    color: 'white'
   }
 })
