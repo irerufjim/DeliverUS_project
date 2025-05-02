@@ -3,6 +3,7 @@ import React, { useContext, useEffect, useState } from 'react'
 import { StyleSheet, View, FlatList, ImageBackground, Image, Pressable, TextInput } from 'react-native'
 import { showMessage } from 'react-native-flash-message'
 import { getDetail } from '../../api/RestaurantEndpoints'
+import { update } from '../../api/OrderEndpoints'
 import ImageCard from '../../components/ImageCard'
 import TextRegular from '../../components/TextRegular'
 import TextSemiBold from '../../components/TextSemibold'
@@ -59,17 +60,8 @@ export default function RestaurantDetailScreen ({ navigation, route }) {
     setOrder(newOrder)
   }
 
-  const handlePlaceOrder = () => {
-    if (loggedInUser != null) {
-      navigation.navigate('RestaurantPlaceOrderScreen', {
-        order,
-        totalCost: getOrderWithShipping(),
-        shippingCosts: getOrderTotal() <= 10 ? restaurant.shippingCosts : 0,
-        id: route.params.id
-      })
-
-      setOrder({})
-    } else {
+  const handlePlaceOrder = async () => {
+    if (!loggedInUser) {
       showMessage({
         message: 'You need to be logged in to place an order.',
         type: 'warning',
@@ -77,6 +69,41 @@ export default function RestaurantDetailScreen ({ navigation, route }) {
         titleStyle: GlobalStyles.flashTextStyle
       })
       navigation.navigate('Profile', { screen: 'LoginScreen' })
+      return
+    }
+
+    const selectedProducts = Object.entries(order)
+      .filter(([_, qty]) => qty > 0)
+      .map(([productId, quantity]) => ({
+        productId: parseInt(productId),
+        quantity
+      }))
+
+    if (route.params?.editingOrderId) {
+      try {
+        await update(route.params.editingOrderId, {
+          products: selectedProducts,
+          userId: loggedInUser.id,
+          address: loggedInUser.address
+        })
+        navigation.navigate('EditOrderScreen', { id: route.params.editingOrderId })
+        setOrder({})
+      } catch (error) {
+        showMessage({
+          message: 'Failed to update order',
+          type: 'danger',
+          style: GlobalStyles.flashStyle,
+          titleStyle: GlobalStyles.flashTextStyle
+        })
+      }
+    } else {
+      navigation.navigate('RestaurantPlaceOrderScreen', {
+        order,
+        totalCost: getOrderWithShipping(),
+        shippingCosts: getOrderTotal() <= 10 ? restaurant.shippingCosts : 0,
+        id: route.params.id
+      })
+      setOrder({})
     }
   }
 

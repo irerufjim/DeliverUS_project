@@ -232,6 +232,24 @@ export default function EditOrderScreen ({ navigation, route }) {
         >
           Total: {order.price}€ {order.price > 10 ? ' (Free delivery)' : ` (${order.price - order.shippingCosts}€ + ${order.shippingCosts}€)`}
         </TextSemiBold>
+
+        <Pressable
+          onPress={() =>
+            navigation.navigate('RestaurantDetailScreen', {
+              id: order.restaurantId,
+              editingOrderId: order.id
+            })
+          }
+          style={({ pressed }) => [
+            {
+              backgroundColor: pressed ? GlobalStyles.brandGreenTap : GlobalStyles.brandGreen
+            },
+            styles.actionButton
+          ]}
+        >
+          <TextRegular textStyle={styles.text}>Add Products</TextRegular>
+        </Pressable>
+
         <Pressable
           onPress={() => confirmOrder()}
           style={({ pressed }) => [
@@ -308,17 +326,17 @@ export default function EditOrderScreen ({ navigation, route }) {
               onChangeText={handleQuantityChange}
             />
           </View>
-          <Pressable
-            onPress={() => handleRemoveProduct(item)}
-            style={({ pressed }) => [
-              {
-                backgroundColor: pressed ? brandPrimaryDisabled : brandPrimaryTap
-              },
-              styles.actionButton
-            ]}
-          >
-            <TextRegular textStyle={styles.text}>Remove</TextRegular>
-          </Pressable>
+        <Pressable
+          onPress={() => handleRemoveProduct(item)}
+          style={({ pressed }) => [
+            {
+              backgroundColor: pressed ? brandPrimaryDisabled : brandPrimaryTap
+            },
+            styles.actionButton
+          ]}
+        >
+          <TextRegular textStyle={styles.text}>Remove</TextRegular>
+        </Pressable>
         </ImageCard>
       </View>
     )
@@ -424,12 +442,12 @@ const styles = StyleSheet.create({
   actionButton: {
     borderRadius: 8,
     height: 40,
-    marginTop: 12,
-    margin: '1%',
     padding: 10,
-    alignSelf: 'center',
-    flexDirection: 'column',
-    width: '50%'
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 12,
+    marginHorizontal: 4
   },
   actionButtonsContainer: {
     flexDirection: 'row',
